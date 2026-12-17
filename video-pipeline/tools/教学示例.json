@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "title": "纸飞机：三步折出飞得更远的机型",
+    "fps": 30,
+    "narration": "self",
+    "style": "grid-black-ai",
+    "total_seconds": 30,
+    "landscape": {
+      "width": 1920,
+      "height": 1080
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1920
+    },
+    "form": "短片三段式（钩子-干货-行动）"
+  },
+  "sentences": [
+    {
+      "id": "s01",
+      "text": "你折的纸飞机，是不是飞两下就掉头朝地？",
+      "start": 0,
+      "end": 3.5,
+      "source": "estimated"
+    },
+    {
+      "id": "s02",
+      "text": "问题多半不在折法，而在机头太重、机翼太窄。",
+      "start": 3.5,
+      "end": 8,
+      "source": "estimated"
+    },
+    {
+      "id": "s03",
+      "text": "下面三步改法，不用换纸，也能飞得更远。",
+      "start": 8,
+      "end": 11.5,
+      "source": "estimated"
+    },
+    {
+      "id": "s04",
+      "text": "第一步，把机头沿中线对折两次，压出尖角。",
+      "start": 11.5,
+      "end": 15.5,
+      "source": "estimated"
+    },
+    {
+      "id": "s05",
+      "text": "第二步，机翼两边各留一指宽，再向上折平。",
+      "start": 15.5,
+      "end": 19.5,
+      "source": "estimated"
+    },
+    {
+      "id": "s06",
+      "text": "第三步，机身背面捏出一道脊，像船底那样。",
+      "start": 19.5,
+      "end": 23,
+      "source": "estimated"
+    },
+    {
+      "id": "s07",
+      "text": "投掷时手腕放平，朝前上方送出去，别往下砸。",
+      "start": 23,
+      "end": 26.5,
+      "source": "estimated"
+    },
+    {
+      "id": "s08",
+      "text": "试一次就知道，纸飞机也能飞出漂亮的直线。",
+      "start": 26.5,
+      "end": 30,
+      "source": "estimated"
+    }
+  ],
+  "chapters": [
+    {
+      "title": "钩子",
+      "first_sentence": "s01"
+    },
+    {
+      "title": "三步",
+      "first_sentence": "s03"
+    },
+    {
+      "title": "行动",
+      "first_sentence": "s07"
+    }
+  ],
+  "shots": [
+    {
+      "id": "sc01",
+      "sentences": [
+        "s01"
+      ],
+      "function": "开场提问",
+      "description": "黑底大字卡：一张折好的纸飞机停在半空，字幕压在其下方",
+      "action_result": "念到「掉头朝地」时纸飞机下坠半屏",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    },
+    {
+      "id": "sc02",
+      "sentences": [
+        "s02"
+      ],
+      "function": "点出症结",
+      "description": "左右对比构图：左边机头厚、右边机翼窄，红叉标在失衡处",
+      "action_result": "念到「机头太重」时左侧块变红并压低",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    },
+    {
+      "id": "sc03",
+      "sentences": [
+        "s03"
+      ],
+      "function": "给出方法",
+      "description": "三步流程白卡：三格并排，当前格高亮，其余灰显",
+      "action_result": "念到「三步改法」时三格依次入场",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    },
+    {
+      "id": "sc04",
+      "sentences": [
+        "s04"
+      ],
+      "function": "机头加固",
+      "description": "手部特写：沿中线对折机头，折痕压出尖角，线条描边一次",
+      "action_result": "念到「对折两次」时折痕线逐段生长",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    },
+    {
+      "id": "sc05",
+      "sentences": [
+        "s05"
+      ],
+      "function": "机翼展开",
+      "description": "俯视演示窗：两侧机翼各留一指宽，向上折平，宽度指示线出现",
+      "action_result": "念到「各留一指宽」时宽度指示线弹出",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    },
+    {
+      "id": "sc06",
+      "sentences": [
+        "s06"
+      ],
+      "function": "机身塑脊",
+      "description": "侧视演示窗：机身背面捏出脊线，船底形轮廓线描出",
+      "action_result": "念到「捏出一道脊」时轮廓线描出",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    },
+    {
+      "id": "sc07",
+      "sentences": [
+        "s07"
+      ],
+      "function": "出手姿势",
+      "description": "慢动作侧拍：手腕放平，纸飞机朝前上方脱手，轨迹弧线画出",
+      "action_result": "念到「别往下砸」时下坠虚线被划掉",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    },
+    {
+      "id": "sc08",
+      "sentences": [
+        "s08"
+      ],
+      "function": "收束行动",
+      "description": "实拍收束：纸飞机远飞后切黑底大字卡，CTA 一行字卡定住",
+      "action_result": "念到「漂亮的直线」时轨迹拉直并定格",
+      "layout": {
+        "landscape": {
+          "text": "正文左对齐，主视觉居中"
+        },
+        "portrait": {
+          "text": "正文上移，字幕压在安全区内"
+        }
+      }
+    }
+  ]
+}

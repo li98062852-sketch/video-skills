@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "title": "增量渲染 2 镜小样",
+    "fps": 30,
+    "narration": "self",
+    "style": "黑底大字快剪型",
+    "total_seconds": 7.5,
+    "landscape": {
+      "width": 1920,
+      "height": 1080
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1920
+    }
+  },
+  "sentences": [
+    {
+      "id": "s01",
+      "text": "先看第一个镜头的旁白",
+      "start": 0,
+      "end": 4,
+      "source": "estimated"
+    },
+    {
+      "id": "s02",
+      "text": "再看第二个镜头的旁白",
+      "start": 4,
+      "end": 7.5,
+      "source": "estimated"
+    }
+  ],
+  "chapters": [
+    {
+      "title": "开场",
+      "first_sentence": "s01"
+    }
+  ],
+  "shots": [
+    {
+      "id": "sc01",
+      "sentences": [
+        "s01"
+      ],
+      "function": "开场提问",
+      "description": "黑底大字标题居中",
+      "action_result": "念到开场时标题就位",
+      "layout": {
+        "landscape": {
+          "text": "标题居中"
+        },
+        "portrait": {
+          "text": "标题上移避让底部字幕区"
+        }
+      }
+    },
+    {
+      "id": "sc02",
+      "sentences": [
+        "s02"
+      ],
+      "function": "归因转折",
+      "description": "副标题承接说明",
+      "action_result": "念到转折时副标题淡入",
+      "layout": {
+        "landscape": {
+          "text": "副标题居中"
+        },
+        "portrait": {
+          "text": "副标题居中"
+        }
+      }
+    }
+  ],
+  "terms": []
+}
