@@ -1,0 +1,50 @@
+# macOS / 编辑器
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# 运行记录与测试产物（不进仓库）
+/remake/
+*-test-tmp/
+*.log
+*.tmp
+
+# 本机运行输出、备份与凭据
+/backup/
+backup*/
+*.bak
+/.env
+.env*
+cookies*.txt
+cookies/
+
+# 视频、音频、图片等本机媒体（个人素材，不随技能分发）
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# 风格库：内置六套是 styles/ 下的 .md；其下子目录属私有增量风格/候选，不公开
+/video-pipeline/styles/*/
+**/_preview.json
+**/_registration.json
+**/receipt*.json
+**/收据*.json
+样本清单.json
+**/候选/
+**/samples/
+
+# 组件库运行时登记与预览缓存
+/video-pipeline/组件库/tmp/
+/video-pipeline/组件库/预览/
+/video-pipeline/组件库/registry/assets.jsonl
+/video-pipeline/工具/增量渲染示例/小样输出/

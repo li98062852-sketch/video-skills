@@ -1,0 +1,60 @@
+{
+  "title": "RAG 检索数据流",
+  "nodes": [
+    {
+      "id": "query",
+      "label": "提问",
+      "x": 0.06,
+      "y": 0.5
+    },
+    {
+      "id": "embed",
+      "label": "向量化",
+      "x": 0.3,
+      "y": 0.28
+    },
+    {
+      "id": "store",
+      "label": "向量库",
+      "x": 0.55,
+      "y": 0.72
+    },
+    {
+      "id": "llm",
+      "label": "模型",
+      "x": 0.8,
+      "y": 0.4
+    },
+    {
+      "id": "answer",
+      "label": "回答",
+      "x": 0.95,
+      "y": 0.75
+    }
+  ],
+  "edges": [
+    [
+      "query",
+      "embed"
+    ],
+    [
+      "embed",
+      "store"
+    ],
+    [
+      "store",
+      "llm"
+    ],
+    [
+      "llm",
+      "answer"
+    ]
+  ],
+  "path": [
+    "query",
+    "embed",
+    "store",
+    "llm",
+    "answer"
+  ]
+}

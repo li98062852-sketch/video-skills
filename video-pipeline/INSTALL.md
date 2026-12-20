@@ -1,51 +1,31 @@
-# 安装说明 · video-pipeline 技能包 v3.2
+# video-pipeline 安装与使用说明
 
-## 1. 依赖
+## 包结构（扁平布局：本目录即产线根）
+- `SKILL.md`：会话技能入口，开工先读（七阶段十六步速查与硬闸）。
+- `PIPELINE.md`：唯一主文档，每步输入 / 产物 / 判据与返工范围口径；`README.md` 是文件导览。
+- `工具/`：命令行工具（时间轴、配音、环境预检、增量渲染、视觉验收、风格执行/验收、素材索引），字段契约见同名 `.md`。
+- `组件库/`：可复用组件与登记表 `registry/components.json`，`comp_lib` 为绘制/主题/字体等基础库。
+- `styles/`：内置六套风格规范 + 增量风格目录协议。
+- `verify.sh`：交付前五参数验收；`分段制作规范.md`：长片分段口径；`视觉规范模板.md`：视觉规范模板。
+- `video-pipeline.html`：浏览器流程图（双击打开）。
+- `tools` → `工具`、`components` → `组件库`：仅为兼容旧路径保留的相对符号链接，实际文件在上述中文目录。
 
-| 依赖 | 用途 | 自检 |
-| --- | --- | --- |
-| ffmpeg + ffprobe（带 libx264） | 合成、转码、验收探测 | `ffmpeg -version`、`ffprobe -version` |
-| python3 ≥ 3.8 | 全部工具与组件库 | `python3 --version` |
-| Pillow（装在你调用的那个 python3 上） | 中文字卡、封面、组件库渲染 | `python3 -c "import PIL, sys; print(PIL.__version__, sys.executable)"` |
-| edge-tts（仅 TTS 旁白路径） | `tools/新片配音.py --online` 合成 | `python3 -c "import edge_tts"`；也可用 `EDGE_TTS_PYTHON` 指定解释器 |
-| bash | `verify.sh` 与两个自测脚本 | Windows 用 Git Bash 或 WSL |
+## 定位约定
+1. **只读资源**：本包视为只读技能资源（内置六套规范与组件库随包分发，不就地修改、不覆盖）。
+2. **产物与登记写使用者项目目录**：成片只放项目 `product/<日期-系列标题>/`；中间产物、自测落 `remake/`（含 `remake/_selftest/`）；
+   素材登记表、素材索引、cache-manifest 均写使用者项目目录。唯一例外：新组件登记默认写包内 `组件库/registry/`
+   （`assets.jsonl` 会按需创建；可设环境变量 `VP_COMPONENT_ASSETS` 指向项目内文件分流）。
+3. **跨目录运行**：命令相对本包定位（如 `python3 <包>/工具/时间轴.py`），不绑定特定工作台或工作根。
+4. **Python 子进程**：包内工具统一用 `sys.executable` 派生，跟随调用方解释器。
 
-可选：`VP_FONT_FILE` 指定中文字体文件（不设时按 macOS / Windows / Linux 候选自动探测，`components/comp_lib/fonts.py` 内置候选）；`GPT_SOVITS_CONFIG` / `GPT_SOVITS_API` 仅在走 GPT-SoVITS 音色克隆时才需要。
+## 系统依赖
+- python3 ≥ 3.8 + Pillow：渲染、字卡、视觉验收（macOS 常见为 /usr/bin/python3，Linux 视发行版）。
+- ffmpeg + ffprobe（含 libx264）：增量渲染、verify.sh 交付验收。
+- edge_tts：仅 TTS 配音需要；离线模式只复用句缓存，联网合成必须用户明确授权（`--online`）。
+- 中文字体：设 `VP_FONT_FILE` 指向 .ttf/.ttc/.otf，或依赖组件库 `comp_lib/fonts.py` 平台自动探测。
+不引入以上之外的第三方依赖。
 
-Linux 注意：`aac_at` 是 macOS 版 ffmpeg 独有编码器；缺失时环境预检会探测本机编码器并回退 `-c:a aac -b:a 320k -ac 2` 双声道，交付判据仍是实测 ≥250kbps / 48kHz。
-
-## 2. 放哪里
-
-| 使用方式 | 放哪 |
-| --- | --- |
-| Claude Code / Codex / 通用 agents 技能目录 | `~/.claude/skills/`、`~/.codex/skills/` 或项目内 `.skills/` |
-| DeepSeek Harness（DSH） | `~/.dsh/skills/video-pipeline/`（目录名即技能名，frontmatter 已写 `name: video-pipeline`） |
-| 手工挂载 | 任意目录整体复制；会话里读 `SKILL.md` 或按 `PIPELINE.md` 执行 |
-
-放在别处也行：所有引用都是相对路径，整个文件夹一起搬即可。
-
-## 3. 安装后第一件事
-
-```bash
-cd video-pipeline
-python3 tools/环境预检.py --mode tts --log env-check.log   # 自录片用 --mode self
-```
-
-逐项打印 PASS / FAIL / SKIP，适用项全过退出码 0。缺字体报 FAIL（设 `VP_FONT_FILE` 或装一套中文字体）；缺 ffmpeg 报 FAIL（先装 ffmpeg 或把它的目录加进 PATH）。预检不通过就别往下走。
-
-## 4. 第一次跑片的最小验证
-
-```bash
-bash verify.sh /nonexistent.mp4      # 应报 no such file 且退出码 2
-bash test_verify.sh                  # verify.sh 自测
-python3 tools/test_timeline.py       # 时间轴工具自测
-cd components && python3 -B tests/selftest.py && cd ..   # 组件库自测
-```
-
-## 5. 环境边界
-
-- 脚本从调用方 PATH 取工具，不写死路径；`ffprobe: not found` 时先装 ffmpeg 或把它的目录加进 PATH。
-- 画面渲染走 `tools/增量渲染.py` + 场景 `scene.py`（Python + Pillow + ffmpeg），不依赖任何画布应用的专属工具；第 6 步「挑镜头卡」只是可选工作流。
-- 播放安全区数值按 16:9 / 9:16 播放器遮挡实测，1080P 与 4K 按比例换算，别凭感觉留白。
-
-> 本包不写死任何本机绝对路径或凭证；如某条规则与你本机冲突，以环境预检的实测结果为准。
+## 自包含自测
+可直接运行（临时产物写调用处 `remake/_selftest/`）：
+`组件库/tests/selftest.py`、`工具/test_timeline.py`、`工具/test_visual.py`、`工具/test_incremental.py`、
+`工具/test_素材索引.py`、`工具/test_style_exec.py`、`工具/test_style_qa.py`、`test_dub.sh`、`test_verify.sh`。

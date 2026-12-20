@@ -1,0 +1,168 @@
+{
+  "schema": "component-registry/1",
+  "trusted_root": "comp_lib/components",
+  "components": {
+    "compare_card": {
+      "module": "compare_card.py",
+      "version": "1.0.0",
+      "keywords": [
+        "对比",
+        "比较",
+        "旧新",
+        "优劣",
+        "方案"
+      ],
+      "inputs": [
+        "left",
+        "right"
+      ],
+      "style_params": false,
+      "doc": "对比卡：两栏要点 + 胜出"
+    },
+    "data_flow": {
+      "module": "data_flow.py",
+      "version": "1.0.2",
+      "keywords": [
+        "流程",
+        "链路",
+        "数据流",
+        "步骤流转",
+        "管线"
+      ],
+      "inputs": [
+        "nodes",
+        "edges"
+      ],
+      "style_params": false,
+      "doc": "数据流：节点与单数据包"
+    },
+    "doc_split": {
+      "module": "doc_split.py",
+      "version": "1.0.2",
+      "keywords": [
+        "文档",
+        "切分",
+        "长文",
+        "拆解"
+      ],
+      "inputs": [
+        "title",
+        "chunks"
+      ],
+      "style_params": false,
+      "doc": "文档切分：长文档切块"
+    },
+    "keyword_highlight": {
+      "module": "keyword_highlight.py",
+      "version": "1.0.0",
+      "keywords": [
+        "关键词",
+        "高亮",
+        "强调",
+        "重点"
+      ],
+      "inputs": [
+        "text",
+        "keywords"
+      ],
+      "style_params": false,
+      "doc": "关键词高亮"
+    },
+    "kpi_row": {
+      "module": "kpi_row.py",
+      "version": "1.0.0",
+      "keywords": [
+        "指标",
+        "数据",
+        "成效",
+        "三栏"
+      ],
+      "inputs": [
+        "metrics",
+        "highlight",
+        "note"
+      ],
+      "style_params": true,
+      "doc": "指标三连卡"
+    },
+    "stage_rail": {
+      "module": "stage_rail.py",
+      "version": "1.0.0",
+      "keywords": [
+        "阶段",
+        "里程碑",
+        "进度",
+        "路线图",
+        "分段"
+      ],
+      "inputs": [
+        "steps"
+      ],
+      "style_params": true,
+      "doc": "阶段里程碑：参数驱动的数据声明注册组件"
+    },
+    "subtitle": {
+      "module": "subtitle.py",
+      "version": "1.1.0",
+      "keywords": [
+        "字幕",
+        "台词",
+        "逐句"
+      ],
+      "inputs": [
+        "sentences"
+      ],
+      "style_params": false,
+      "doc": "字幕：同句像素稳定"
+    },
+    "title_card": {
+      "module": "title_card.py",
+      "version": "1.0.0",
+      "keywords": [
+        "标题",
+        "章节",
+        "开场",
+        "主题"
+      ],
+      "inputs": [
+        "title"
+      ],
+      "style_params": false,
+      "doc": "标题/章节卡"
+    },
+    "vector_search": {
+      "module": "vector_search.py",
+      "version": "1.0.3",
+      "keywords": [
+        "检索",
+        "搜索",
+        "向量",
+        "查找",
+        "命中"
+      ],
+      "inputs": [
+        "query",
+        "points"
+      ],
+      "style_params": false,
+      "doc": "向量空间检索：散点 + 命中"
+    },
+    "zoom_pan": {
+      "module": "zoom_pan.py",
+      "version": "1.0.0",
+      "keywords": [
+        "放大",
+        "推近",
+        "局部",
+        "细节",
+        "聚焦"
+      ],
+      "inputs": [
+        "elements",
+        "focus"
+      ],
+      "style_params": false,
+      "doc": "局部推拉"
+    }
+  }
+}

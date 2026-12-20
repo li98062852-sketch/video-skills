@@ -9,7 +9,7 @@
 set -u
 command -v ffmpeg >/dev/null || { echo "需要 ffmpeg/ffprobe/python3 在 PATH"; exit 2; }
 DIR="$(cd "$(dirname "$0")" && pwd)"
-T="$DIR/tools"
+T="$DIR/工具"
 W="$DIR/dub-test-tmp/run-$(date +%s)-$$"
 mkdir -p "$W"
 cd "$W"
@@ -146,8 +146,7 @@ $PY "$T/新片配音.py" p4.json w4 >/dev/null 2>t4.log
 [ $? -ne 0 ] && grep -q -- "--online" t4.log && ok "T4 缺音频失败并提示 --online 授权" || bad "T4 应失败并提示 --online"
 
 echo "== T5-T7 环境预检 =="
-SYS_PY="$(command -v python3 || true)"
-[ -n "$SYS_PY" ] || SYS_PY=/usr/bin/python3
+SYS_PY=/usr/bin/python3
 if $SYS_PY "$T/环境预检.py" --mode tts --tmp-dir "$W/envtmp" >t5.log 2>&1; then
   grep -q "\[PASS\] encoder" t5.log && grep -q "\[PASS\] edge_tts" t5.log \
     && ok "T5 预检 tts 全过（含编码器试测与 edge_tts）" || bad "T5 缺关键 PASS: $(cat t5.log)"

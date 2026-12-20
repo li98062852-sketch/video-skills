@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视频制作产线 · 7阶段16步 v3.4.2</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b21; --line:#2a2f3a; --ink:#e8eaf0; --dim:#9aa3b2; --accent:#4f8cff; --warn:#e6ad54; --ok:#3ecf8e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; line-height: 1.65; padding: 32px 20px 80px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 26px; margin-bottom: 8px; }
+  .badge { display: inline-block; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 13px; font-weight: 600; vertical-align: middle; margin-left: 8px; }
+  .lede { color: var(--dim); max-width: 900px; margin-bottom: 20px; }
+  .lede b { color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 12px; text-align: left; }
+  th { background: #1e222b; color: var(--ink); }
+  td { color: var(--dim); }
+  code { background: #20242e; border-radius: 4px; padding: 1px 6px; font-size: 13px; color: #c8d3ea; font-family: "SF Mono", Menlo, monospace; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; font-size: 13px; }
+  .legend span { background: #1a1e26; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; color: var(--dim); }
+  .legend span.hard { border-color: #3a5a8f; color: #9cc0ff; }
+  .legend span.soft { color: #7f8a99; }
+  .legend span.confirm { border-color: #8f6a2a; color: var(--warn); }
+  h2 { font-size: 19px; margin: 34px 0 12px; border-left: 4px solid var(--accent); padding-left: 10px; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .flow.rtl { direction: rtl; }
+  .flow.rtl > * { direction: ltr; }
+  .step-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 12px; cursor: pointer; transition: border-color .15s, transform .15s; position: relative; }
+  .step-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .step-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .step-num { font-size: 12px; color: var(--accent); font-weight: 700; }
+  .step-name { font-size: 15px; font-weight: 700; margin: 4px 0 6px; }
+  .step-brief { font-size: 12.5px; color: var(--dim); }
+  .chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 11px; border-radius: 999px; padding: 1px 9px; border: 1px solid var(--line); color: var(--dim); }
+  .chip.phase { background: #14203a; border-color: #2a4a80; color: #9cc0ff; }
+  .chip.hard { background: #1a2638; border-color: #3a5a8f; color: #9cc0ff; font-weight: 600; }
+  .chip.soft { background: #1c1f26; color: #7f8a99; }
+  .chip.confirm { background: #2a2114; border-color: #8f6a2a; color: var(--warn); font-weight: 600; }
+  .detail { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin-top: 22px; display: none; }
+  .detail.show { display: block; }
+  .detail h3 { font-size: 18px; margin-bottom: 4px; }
+  .detail .chips { margin-bottom: 14px; }
+  .detail p.desc { color: var(--dim); margin-bottom: 14px; max-width: 860px; }
+  .detail h4 { font-size: 14px; color: var(--accent); margin: 14px 0 6px; }
+  .detail ul { margin-left: 20px; color: var(--dim); font-size: 13.5px; }
+  .detail ul li { margin: 3px 0; }
+  .detail ul li b { color: var(--ink); font-weight: 600; }
+  .detail .gate { background: #1a2638; border: 1px solid #3a5a8f; border-radius: 8px; padding: 12px 14px; color: #c5d6f5; font-size: 13.5px; margin-top: 10px; }
+  .detail .prompt { background: #20242e; border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; padding: 12px 14px; color: var(--dim); font-size: 13.5px; margin-top: 10px; white-space: pre-wrap; }
+  .stylebar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .style-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; cursor: pointer; transition: border-color .15s; }
+  .style-card:hover { border-color: var(--accent); }
+  .style-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .style-name { font-weight: 700; margin-bottom: 6px; }
+  .style-one { font-size: 12.5px; color: var(--dim); margin-bottom: 10px; }
+  .swatches { display: flex; gap: 6px; margin-bottom: 10px; }
+  .swatch { width: 26px; height: 26px; border-radius: 6px; border: 1px solid #333; }
+  .style-src { font-size: 11px; color: #6f7a89; }
+  .style-detail ul li b { color: var(--ink); }
+  .mech { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .mech-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; font-size: 13.5px; color: var(--dim); }
+  .mech-card b { color: var(--ink); display: block; margin-bottom: 6px; }
+  .verify-line { background: #20242e; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-size: 13.5px; color: var(--dim); margin-top: 16px; }
+  .verify-line code { font-size: 12.5px; }
+  .foot { margin-top: 40px; color: #6f7a89; font-size: 12.5px; }
+  /* 四个 Skill 协作流程小图 */
+  .skillflow { margin: 6px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .sf-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sf-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 8px; max-width: 100%; }
+  .sf-node { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; text-align: center; display: flex; flex-direction: column; max-width: 240px; }
+  .sf-node .sf-cn { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .sf-node .sf-slug { font-size: 11px; color: var(--dim); font-family: "SF Mono", Menlo, monospace; }
+  .sf-node.sf-hub { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .sf-arrow { color: var(--dim); font-size: 15px; line-height: 1; }
+  .sf-seg { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  @media (max-width: 560px) { .sf-node { padding: 6px 10px; } .sf-node .sf-cn { font-size: 12.5px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>视频制作产线 <span class="badge">v3.4.2 · 7阶段16步</span></h1>
+  <p class="lede">一份内容单产出 <b>B站横版 + 抖音竖版</b> 两套成片。产线升级为 <b>7 阶段 16 步</b>：①策划（1 内容事实核验与封面构思 · 2 交付定义 · 3 口播时长校准<b>确认点①</b>）②视觉（4 结构 · 5 可视化语义分镜 · 6 素材组件复用与按需预检）③试片（7 开场+核心动画+密集画面双版试片<b>确认点②</b>）④制作（8 全片配音 · 9 真实时间轴精确分镜 · 10 组件开发与场景 · 11 低清预览<b>确认点③·复杂片</b>）⑤渲染（12 高清渲染与尾卡封装）⑥验收（13 技术内容自动验收 · 14 逐镜视听知识复核）⑦发布（15 封面与元数据 · 16 归档沉淀：工程源保留、增量缓存）。本文是可视化版本，唯一真相源见 <b>PIPELINE.md</b>；工具链：<b>时间轴.py</b> plan/merge（内容单→配音→时间轴）+ <b>新片配音.py</b>（离线只复用句缓存/本地逐句音频，联网合成需用户授权 --online）+ <b>增量渲染.py</b>（双版逐镜增量渲染 + 逐帧 boxes）+ <b>视觉验收.py</b>（像素级机械验收）+ <b>环境预检.py</b>（第 3 步前首跑、第 6 步按需复检）+ <b>风格执行.py</b>（增量风格 plan/render：--rehearsal 演练、--pilot 小样）+ <b>风格验收.py</b>（--stage pilot|final 一致性验收）；命令与字段契约见 <b>工具/时间轴.md</b>、<b>工具/风格执行.md</b>、<b>工具/风格验收.md</b> 与各模块 .md。</p>
+  <h2>画幅与播放安全区（按画板实测）</h2>
+  <table>
+    <tr><th>项目</th><th>横屏</th><th>竖屏</th></tr>
+    <tr><td>1080P（默认）</td><td>1920×1080 / 30fps</td><td>1080×1920 / 30fps</td></tr>
+    <tr><td>4K（按需）</td><td>3840×2160</td><td>2160×3840</td></tr>
+    <tr><td>安全区比例</td><td>左 4.7% / 上 17.6% / 右 4.7% / 下 11.1%</td><td>左 5.5% / 上 14% / 右 17.9% / 下 22.8%</td></tr>
+    <tr><td>字幕底边</td><td>y ≤ 959</td><td>y ≤ 1482</td></tr>
+  </table>
+  <p class="lede" style="font-size:13.5px">比例来自 <b>画板 1.png / 画板 2.png</b> 实测（Y 轴向下，4K 等比）；不许把 1080P 放大凑 4K 档。</p>
+  <h2>单个会话完成制作</h2>
+  <p>由当前会话独立执行，默认串行。只使用本会话可用且获授权的工具，不向其他应用派工。缺少能力时说明影响，继续能做的步骤，未验证的结果不得标为通过。</p>
+  <p>专用画布、镜头搜索、连线、motion_qa、TSX 和 Remotion 仅适用于具备这些能力的环境。独立制作时以分镜顺序和句 ID 关联素材，用 Python、Pillow 绘制，FFmpeg 合成，用时间轴工具、ffprobe、黑场与冻结检测、逐帧布局检查及人工审片提供等效证据。</p>
+  <table>
+    <tr><th>环节</th><th>执行方法</th><th>边界</th></tr>
+    <tr><td>内容与核验</td><td>先读用户资料，按权限核对原始来源</td><td>无检索能力时标出待证事实，不编造出处</td></tr>
+    <tr><td>分镜与配音</td><td>本地生成分镜和字幕，按确认的旁白模式执行</td><td>在线合成需获准传送文案，无法合成时不冒充真实配音</td></tr>
+    <tr><td>渲染与导出</td><td>可用 Python、Pillow 和 FFmpeg 制作横竖版</td><td>专用画布和剪辑插件均可选，按可用引擎落实相同画面要求</td></tr>
+    <tr><td>验收与交付</td><td>按文件实测并在确认点直接询问用户</td><td>缺执行或解码能力时交付可运行工程，明确未生成或未验收项</td></tr>
+  </table>
+  <h2>四个 Skill 的协作流程</h2>
+  <p class="lede" style="font-size:13.5px">有已入库风格时直接复用，内容单可以独立准备。</p>
+  <div class="skillflow" role="img" aria-label="四个 Skill 协作流程：采集与分析汇入视频风格库，内容单与风格库汇入 video-pipeline 产线，输出视频结果">
+    <div class="sf-col">
+      <div class="sf-node"><span class="sf-cn">获取博主Top 10视频</span><span class="sf-slug">creator-top10-download</span></div>
+      <div class="sf-arrow">↓</div>
+      <div class="sf-node"><span class="sf-cn">分析视频风格</span><span class="sf-slug">video-style-analysis</span></div>
+      <div class="sf-arrow">↓</div>
+      <div class="sf-node"><span class="sf-cn">视频风格库</span><span class="sf-slug">styles</span></div>
+      <div class="sf-arrow">↓</div>
+    </div>
+    <div class="sf-row">
+      <div class="sf-node"><span class="sf-cn">生成内容单</span><span class="sf-slug">video-topic-planning</span></div>
+      <div class="sf-seg"><div class="sf-arrow">→</div><div class="sf-node sf-hub"><span class="sf-cn">视频制作全流程</span><span class="sf-slug">video-pipeline</span></div></div>
+      <div class="sf-seg"><div class="sf-arrow">→</div><div class="sf-node"><span class="sf-cn">输出视频结果</span><span class="sf-slug">横版 + 竖版成片</span></div></div>
+    </div>
+  </div>
+  <h2>流程 · 16 步</h2>
+  <div class="legend">
+    <span class="confirm">确认点① 第3步 口播时长校准</span>
+    <span class="confirm">确认点② 第7步 双版试片</span>
+    <span class="confirm">确认点③ 第11步 低清预览（复杂片）</span>
+  </div>
+  <div class="legend" id="legendHard"></div>
+  <div class="flow" id="flow"></div>
+  <div class="detail" id="detail"></div>
+  <h2>风格库 · 六选一+已审核新增（第 2 步用户拍板，不许默认、不许库外自创；选含 style.json 的增量风格先读完整包并落盘风格规则记录.md，风格执行方案.md 待分镜与时间轴就绪再生成，见 PIPELINE.md §1.6）</h2>
+  <div class="stylebar" id="stylebar"></div>
+  <div class="detail style-detail" id="styleDetail"></div>
+  <h2>怎么保证每次都按这套走</h2>
+  <div class="mech">
+    <div class="mech-card"><b>单一真相源</b>PIPELINE.md + 本页是唯一流程定义；开工先读，按 7 阶段 16 步顺序执行，不跳步、不合并。</div>
+    <div class="mech-card"><b>每步产物落盘</b>fact-check、BRIEF、structure、分镜、校准表、样片、QA 报告、验收日志、元数据、cache-manifest——没有产物 = 这步没做。</div>
+    <div class="mech-card"><b>硬闸可执行</b>verify.sh、分镜帧数校验、场景行数检查都是一条命令跑出非零/零结果；跑不过不许交付。</div>
+  </div>
+  <div class="verify-line">交付验收：<code>bash verify.sh &lt;mp4&gt; &lt;总时长&gt; &lt;尾卡起点|空串&gt; &lt;WxH&gt; &lt;tts|self&gt;</code> —— 正式口径五参数（旧四参仅探查）。tts = TTS 交付音频硬闸全适用；self = 自录无音轨、音频项自动 SKIP 并写明。输出逐项 PASS/FAIL/SKIP，适用项全过才算完成（含音频实测 ≥250kbps/48kHz、解码错误 0、bt709 三标签、faststart；30fps 由帧数闸保证）。</div>
+  <p class="foot">维护：改流程先改 PIPELINE.md 并升版本号，再同步本页与两份 SKILL 副本；不要把口径只写进某一次对话。</p>
+</div>
+<script>const STEPS = [
+  { num: 1, name: "内容事实核验与封面构思", phase: "①策划", hard: true,
+    brief: "事实论断逐条给证据；封面先想方向",
+    desc: "出发前把内容单里的事实性论断核验一遍，把封面方向提前想清楚。事实错误是最高成本的返工（发布后被评论区打脸不可修）；封面临拍凑数会让第 15 步被动。在当前会话按资料逐项核验。",
+    methods: ["<b>逐条标注事实性论断</b>（数字/结论/引用），每条给原始证据来源或标注「未证实」","拿不到证据的改写成<b>原理性表述</b>或删除——没有实测数据的性能结论不写进旁白","根据本地资料或可用检索工具核验，产出 fact-check.md（论断/证据/结论）","<b>AI 幻觉自查</b>：API 名、参数名、版本号逐个对文档","<b>封面构思 ≥2 个方向</b>（主视觉/大字钩子/证据卡）写进 BRIEF，第 15 步照此出图"],
+    sources: ["用户提供的内容单与选题稿","原始文档 / 论文 / 官方仓库","fact-check 检索（带来源引用）"],
+    inputs: ["内容单、选题稿"],
+    outputs: ["fact-check.md","BRIEF.md 封面构思段"],
+    gate: "①fact-check.md 落盘，事实性论断 100% 有结论（证实/改写/删除）②争议数字均有来源或已删 ③封面构思 ≥2 方向进 BRIEF ④知识性错误 0（API 名/参数/版本逐个核对）",
+    prompt: "先不要开始制作。第一步做内容事实核验与封面构思：把内容单里的事实性论断逐条列出来，每条给原始证据来源；拿不到证据的改成原理性表述或删掉，没有实测数据的性能结论不写进旁白。核验结果落盘 fact-check.md。然后给我 2–3 个封面方向（主视觉 / 大字钩子 / 证据卡），每个一句话画面特征，记进 BRIEF，后面第 15 步照这个出图。" },
+  { num: 2, name: "交付定义", phase: "①策划", hard: true,
+    brief: "受众继承 · 风格六选一+已审核新增 · 旁白来源 · 时长 · CTA 一次锁死",
+    desc: "先问再做。受众继承已知受众并逐项确认；风格必须用户从六套+已审核新增里挑一套，不许默认、不许库外自创、不许自己拍板；选含 style.json 的增量风格时，第 2 步只读完整规范/组件动效清单/风格包并落盘 风格规则记录.md（实质规则与禁用项逐条对照 + style.json 真实参数 + bindings 映射，只记 sha 不算），正式 风格执行方案.md 待分镜与时间轴就绪再生成；旁白来源二选一；CTA 逐项确认。缺项就停在提问，不许带着模糊开工。",
+    methods: ["<b>受众与继承确认</b>：新系列问清受众画像与预期；继承已有系列时逐项确认沿用项（风格/音色/CTA/封面版式/字幕口径）与本期变更项，写进 BRIEF「继承清单」","<b>风格六选一+已审核新增</b>：A 黑底大字快剪 / B 奶油卡片动效 / 黑网格 AI工具教程 / 纸墨 / 炭黑 / 证据卡片流，或 styles/ 已审核入库风格（详见下方风格库）","<b>旁白来源二选一</b>：A · TTS 云健 yunjian（zh-CN-YunjianNeural、语速 1.0，默认；不特别指定就选 A、不再逐片出音色样本）或 B · 用户自录 self（产线交付无旁白成片 + 逐句编号旁白稿，字幕按预估句长排期）","<b>目标时长</b>：逐片和用户对齐，不许自己拍脑袋","<b>CTA</b>：文案版本让用户挑（例：「点赞关注 + 评论区留三个八领资料 + 下期见」/ 评论区签到），写进交付定义","<b>渠道</b>：双渠道是默认（B站横 1920×1080 + 抖音竖 1080×1920，30fps）；4K 按需另开，不许 1080P 放大凑档","<b>交付物清单</b>：两版成片、两版封面、字幕 srt、内容单、口播稿、素材登记表、发布元数据、bgm-清单.md（成片不加 BGM，配乐只交清单）","<b>列库与风格绑定</b>：<code>python3 工具/时间轴.py styles</code> 列库确认（可加载风格与拒绝原因），用户拍板后首次 <code>python3 工具/时间轴.py plan &lt;内容单.md&gt; --out project.json --style &lt;已选slug&gt;</code> 生成 project.json（同一份确认内容单不重复创建项目；仅原稿变更经重新确认后换新输出路径）","<b>风格规则记录</b>：选含 style.json 的增量风格时先读完整包，落盘 风格规则记录.md——规范实质规则与禁用项逐条人工对照 + style.json 真实参数 + bindings 映射，只记 sha 不算（详见下方风格库增量风格条目）；正式 风格执行方案.md 待分镜与时间轴就绪再生成"],
+    sources: ["用户提供的内容单","已有系列的 BRIEF.md（继承时）"],
+    inputs: ["用户对受众/风格/旁白/CTA/时长的确认"],
+    outputs: ["BRIEF.md（交付定义表 + 继承清单）","风格规则记录.md（增量风格）","project.json（列库确认后首次 plan --style 生成）"],
+    gate: "八项逐项过：①双渠道与画幅档位 ②风格六选一+已审核新增 ③旁白来源 tts/self ④目标时长 ⑤受众与继承清单（沿用项/变更项分开写）⑥CTA 文案版本 ⑦交付物清单（含 bgm-清单.md）⑧导出规格 ⑨增量风格已落盘 风格规则记录.md（实质对照，非仅记 sha）。缺一项停在提问。",
+    prompt: "开始一个新视频之前，先和我确认交付定义：受众（新系列先问画像，继承系列列出沿用项与变更项让我逐项确认）；视频风格从这六套+已审核新增里挑一套（黑底大字快剪 / 奶油卡片动效 / 黑网格 AI工具教程 / 纸墨 / 炭黑 / 证据卡片流，或 styles/ 已审核入库风格），不许默认；旁白来源二选一（A TTS 云健 / B 我自录，你只交无旁白成片 + 旁白稿）；目标时长；CTA 文案版本。八项确认完输出交付定义表落盘 BRIEF.md，缺项就停下来问。确认完先跑 python3 工具/时间轴.py styles 列风格库（可加载风格与拒绝原因），我拍板后首次跑 python3 工具/时间轴.py plan <内容单.md> --out project.json --style <已选slug> 绑定已选风格，同一份确认内容单不重复创建项目。选增量风格的话，当场把 styles/<slug>/ 的规范完整、组件动效清单、style.json、技术实现规范.md 读完，落盘风格规则记录.md（实质对照 + 真实参数 + bindings 映射），不许只记个 sha 就开工；正式逐镜方案（风格执行方案.md）待分镜与时间轴就绪再生成。" },
+  { num: 3, name: "口播时长校准（确认点①）", phase: "①策划", hard: true,
+    brief: "实测语速钉死口播总时长，确认后才进视觉",
+    desc: "在结构与分镜锁定前用实测语速把口播总时长钉死。Ontology 片教训：按 5.29 字/秒估算 464s，配音实测 789.8s（+45%），四个刺激点全部错位——这个错在结构锁定后无法廉价修复，所以校准必须是结构的前置步骤和第一个用户确认点。",
+    methods: ["<b>前置预检</b>：<code>python3 工具/环境预检.py --mode tts|self --log env-check.log</code>——预检不过先修环境，第 6 步仍按需复检","旁白稿初稿<b>逐句化</b>（10–15 字/句），统计总字数","合成一句 20–30 字<b>样音实测语速</b>；云健 1.0 历史区间 3.6–4.0 字/秒，估算一律按 <b>3.8 字/秒</b>（宁长勿短），实测值与 3.8 偏差大时以实测为准","总口播时长 = 总字数 ÷ 校准系数；叠加<b>句间停顿四档</b>：连续动作 0.15–0.25s / 普通句 0.25–0.4s / 重点结论 0.4–0.6s / 章节切换 0.6–0.9s","与目标时长对照：容量超出 → 砍过程性内容或降语速上限 1.1×；不足 → 补内容或缩时长。**自录模式**按 3.0–3.5 字/秒预估并标注「预估」，第 9 步以实际录音为准","输出口播时长校准表（字数/系数/停顿/总时长/误差带），<b>交用户确认（确认点①）</b>后才进阶段二"],
+    sources: ["旁白稿初稿","TTS 样音实测（云健 1.0）","历史片实测语速记录"],
+    inputs: ["旁白稿初稿、目标时长"],
+    outputs: ["voice-calibration.md（或 BRIEF.md 时长校准段）"],
+    gate: "⓪进本步前预检已跑（env-check.log 落盘）①样音实测 ≥1 句、系数有实测依据（自录模式可豁免、必须标注预估）②校准表含误差带 ③用户明确确认（确认点①）",
+    prompt: "结构定稿前先做口播时长校准：把旁白稿初稿逐句化，合成一句 20–30 字样音实测语速（云健 1.0 历史区间 3.6–4.0 字/秒，一律先按 3.8 估算），叠加句间停顿（普通句 0.25–0.4s、重点结论 0.4–0.6s、章节切换 0.6–0.9s、连续动作 0.15–0.25s），算出全片口播总时长与误差带，和我的目标时长对照——超了就先砍过程性内容，缺了就问我要不要补。校准表（字数 / 系数 / 停顿 / 总时长 / 误差带）列给我，我确认了才许进结构设计。" },
+  { num: 4, name: "结构设计", phase: "②视觉", hard: true,
+    brief: "剪辑思维六条进 structure.md 定死",
+    desc: "先定结构再落分镜：片形与刺激点、切镜频率曲线、预期阶梯、镜头时长、每镜功能标签先进 structure.md 定死；第 5 步只是把它落成分镜表，不许合并两步。时长容量直接引用第 3 步校准结果。",
+    methods: ["<b>片形与刺激点</b>：三段式（开场冲击 → 分段讲解 → CTA）或时钟点位；刺激点写进结构（「15s 处抛数据反转」），是第 14 步对账的锚","<b>切镜频率曲线</b>：开场密（1.5–2.5s）→ 讲解疏密交替（2–4s）→ 密集段提速（1–2s）→ 结尾稳定（3–4s）；写目标平均镜长，不许一句到底","<b>预期阶梯</b>：每个段落给观众一层新预期（新问题→新结论→新证据→新结论…），断档 = 播放率掉点","<b>镜头时长以读懂画面与操作为准</b>：每镜按「读得懂吗」而不是「匀速切」估；时长估到秒，不定帧（帧边界留给第 9 步单源推导）","<b>每镜功能标签 ≤12 字</b>：只写结构功能（钩子/概念引入/证据/转折/递进/收束/CTA），不写画面内容——第 5 步每镜画面必须能追溯到某条功能标签","旁白逐句落到结构上：每句话归属某一段、某一镜；<b>时长口径用第 3 步校准值</b>（默认 3.8 字/秒）"],
+    sources: ["BRIEF.md","voice-calibration.md","前三片 structure.md（参考曲线）"],
+    inputs: ["结构假设、目标时长、切镜曲线目标"],
+    outputs: ["structure.md（片形 + 曲线 + 阶梯 + 镜头时长 + 功能标签）"],
+    gate: "六条硬闸：①片形与刺激点明确（三段式/时钟点位，锚点写明）②切镜频率曲线（段落级目标镜长，不许一句到底）③预期阶梯逐段递进 ④镜头时长以读懂画面为准 ⑤每镜功能标签 ≤12 字且只写结构功能 ⑥旁白逐句落镜。旁白总字数×语速超出目标时长时先回第 3 步校准，不许硬塞。",
+    prompt: "先做结构设计（structure.md）：①片形与刺激点（三段式或时钟点位，每个刺激点写进结构）②切镜频率曲线（每段目标镜长，开场密、讲解疏密交替、结尾稳）③预期阶梯（每段给观众一层新预期）④镜头时长以读懂画面与操作为准 ⑤每镜功能标签 ≤12 字（只写结构功能不写画面）⑥旁白逐句落镜。时长容量用第 3 步校准系数（默认 3.8 字/秒）算，超了就先砍内容再谈结构。structure.md 定死后才许写分镜表。" },
+  { num: 5, name: "可视化语义分镜", phase: "②视觉", hard: true,
+    brief: "语义六要素落表；横竖布局独立",
+    desc: "把第 4 步结构落成可执行分镜，每镜画面按语义六要素组织（理解→目标→初态→触发→变化→结果），确保画面讲的是「变化」而不是「摆设」，并为第 10 步关键帧提供 p=0 初态与终态锚点。横版竖版各出一份独立布局方案——两版只共享语义与逐句时间戳，不共享坐标。",
+    methods: ["表头直接抄 structure.md（片形/刺激点/切镜曲线/预期阶梯），不许自己另编结构","每镜按<b>语义六要素</b>写画面：<b>理解</b>（观众此刻要理解什么）→ <b>目标</b>（本镜在结构上的目标，抄功能标签）→ <b>初态</b>（镜头开始时画面是什么）→ <b>触发</b>（什么事件/口播句触发变化）→ <b>变化</b>（变化过程与动效）→ <b>结果</b>（镜头结束时画面停在什么状态）","六列表：镜号 / 帧区间（估） / 镜头卡 / 意图（抄功能标签） / 画面（六要素） / 文案","<b>横竖独立布局</b>：横版、竖版各出一份布局方案（竖版内容带 135–945、横版 90–1830；卡片满宽；文字落各自安全区）——两版只共享语义与逐句时间戳，不共享坐标；竖版布局继承「分段制作规范」居中口径","数字口语化（每句旁白落镜）；motion_spec validate 自查","帧区间此步为<b>估算值</b>（按第 3 步校准系数），第 9 步用真实音频精确化——不许把估算值当渲染依据"],
+    sources: ["structure.md（唯一结构依据）","voice-calibration.md（帧估算系数）","分段制作规范.md（竖版居中口径）"],
+    inputs: ["structure.md 定稿、旁白逐句"],
+    outputs: ["storyboard.md（含语义六要素列 + 横竖布局稿）","画布【分镜表】节点"],
+    gate: "①帧区间（估）之和 = 目标时长（误差 ≤1 帧）②每镜画面有六要素且「变化」由「触发」驱动 ③每镜意图可追溯到功能标签；新刺激退回第 4 步 ④每句旁白落镜 ⑤数字口语化 ⑥横竖布局各一份独立方案且文字均落安全区 ⑦片形/曲线/阶梯原样抄自 structure.md",
+    prompt: "按 structure.md 把结构落成分镜表：镜号 | 帧区间（估算） | 镜头卡 | 意图 | 画面 | 文案。「意图」直接抄 structure.md 的功能标签。每镜画面按语义六要素写：观众此刻要理解什么（理解）→ 本镜目标 → 画面初态 → 什么触发变化 → 变化过程 → 结束时停在什么状态；不要出现「左侧堆叠六张卡片」这种没有初态与结果的摆设描述。横版竖版各出一份独立布局稿（竖版内容带 135–945 居中、横版 90–1830 满宽），两版只共享语义与逐句时间戳，不共享坐标，文字全部落在各自安全区。帧区间此步按第 3 步校准系数估算，第 9 步会用真实配音时长精确化。数字写成口语读法，每句旁白落到某一镜。" },
+  { num: 6, name: "素材组件复用与按需预检", phase: "②视觉", hard: true,
+    brief: "先查组件库/README.md 再补缺；预检第 3 步前首跑、本步按需复检",
+    desc: "镜头卡、素材、组件先查组件库/README.md 再补缺：能复用不重写。环境预检在第 3 步前已首跑，本步按需增补复检——本片新用到的能力补检、用不到的不检、不冒充检过，结果续写 env-check.log（含「未检项与原因」）。帧换算以 工具/时间轴.py（Python 单源）为准，TSX 场景只消费其产物；组件沉淀在工程与 cache-manifest.md 登记。",
+    methods: ["<b>画布工作流适用时</b>：shotcraft_search 选卡，addEdge 连视频节点（连线 = 顺序 + 段长）","<b>组件复用</b>：盘点工程内已有组件与上一片 cache-manifest.md 登记，能复用不重写；新组件在第 10 步开发后登记；增量风格按 风格规则记录.md 的 bindings 逐镜匹配（显式 component → bindings 最长命中 → keywords，全不命中报错；正式逐镜方案待分镜与时间轴就绪后生成），缺失组件第 10 步开发登记后第二项目才复用","<b>帧换算口径</b>：以 工具/时间轴.py（Python）单源为准，TSX 场景不自算帧数","<b>素材登记</b>：gather/collect/fetch/capture/crop，登记来源与用途；证据卡片流按素材登记表模板","<b>按需复检</b>（第 3 步前已首跑，这里只补新用到的能力）：<code>python3 工具/环境预检.py --mode tts|self --log env-check.log [--skip 项1,项2]</code>——python≥3.8 / ffmpeg / ffprobe / Pillow / 字体 VP_FONT_FILE / 音频编码探测（aac_at 256k，无则原生 aac 320k 双声道）实测 ≥250kbps+48kHz / edge_tts（self 跳过）；本片用不到的项 --skip 并写明原因；封面走 AI 方案另检生图凭证",
+"<b>素材跨项目检索</b>：<code>python3 工具/素材索引.py build &lt;根&gt;… [--meta 用途.json]</code>、<code>search &lt;关键词&gt;</code>——复用前先查索引","预检结果落盘 env-check.log（含「已检 / 跳过（原因）」）"],
+    sources: ["工具/时间轴.py + 工具/时间轴.md（Python 单源工具）","BRIEF.md 导出规格"],
+    inputs: ["第 5 步分镜的镜头卡与素材需求清单"],
+    outputs: ["镜头卡节点 + 连线","assets/ 素材","素材登记表","env-check.log","组件复用清单"],
+    gate: "①无断连镜头卡 ②素材登记来源与用途、缺失显式列出 ③风格节点与 BRIEF 同名，不在本步换风格 ④本步按需复检逐项过、env-check.log 写明「已检/跳过（原因）」，本片用到的能力不许 SKIP ⑤组件复用清单落盘；增量风格逐镜组件匹配无未命中 error",
+    prompt: "画布工作流适用时为每一镜挑镜头卡并连到视频节点（连线 = 顺序 + 段长）。盘点工程内已有组件与上一片 cache-manifest.md 登记的复用项，能复用不重写；帧换算以 工具/时间轴.py 单源为准，场景不自算帧数。素材 gather/collect 后登记来源与用途。环境预检：第 3 步前已首跑，这里按需补检本片新用到的能力（edge-tts、字体、音频编码 256k/320k 双声道、PATH、生图凭证），用不到的不冒充检过，结果续写 env-check.log。缺的素材列清单，不要用大概能用的顶替。增量风格的话，按风格规则记录.md 的 bindings 把镜头语义落到组件卡：显式 component → bindings 最长命中 → keywords，全不命中报错补映射，不许静默换卡。" },
+  { num: 7, name: "双版试片（确认点②）", phase: "③试片", hard: true,
+    brief: "开场+核心动画+密集画面，双版确认",
+    desc: "全片制作前先出双版试片：挑三类代表镜头各一段——开场镜头（信息钩子与版式定调）、核心动画（原理演示/数据变化最复杂的镜）、密集画面（信息最挤、读速最快的镜）。横竖两版分别出，用户确认后才进阶段四；确认段落直接复用。",
+    methods: ["<b>三类代表镜头</b>：开场 / 核心动画 / 密集画面，各 10–15s（总三十秒上下），不必相邻；横竖两版分别出","<b>TTS 模式</b>：先用云健真实合成这三段，按真实句长排字幕与切镜——不许拿假时长冒充","<b>自录模式</b>：出旁白稿定稿 + 预估句长的无旁白样片（时间戳标「预估」）","每版检查：读不读得完、切点跟不跟句子、文字有没有出安全区","渲到<b>独立节点</b>别动主视频","批评逐条回写 <b>视觉规范.md</b>（字号、间距、颜色、信息密度、读速），试片定调后面全片","<b>增量风格演练链路</b>：<code>python3 工具/风格执行.py plan &lt;timeline.json&gt; --out &lt;目录&gt; --rehearsal</code> → <code>render &lt;plan.json&gt; --out &lt;成片目录&gt; --cache &lt;缓存目录&gt; --pilot</code> → <code>python3 工具/风格验收.py --plan &lt;plan.json&gt; --media-dir &lt;成片目录&gt; --out &lt;报告目录&gt; --stage pilot</code>，双版小样 + 对照报告一起交用户确认（PIPELINE.md §1.6）"],
+    sources: ["storyboard.md","TTS 实测音频 / 旁白稿","画板实测安全区"],
+    inputs: ["三类代表镜头的分镜与文案"],
+    outputs: ["试片节点 + pilot.mp4（双版）","真实音频与字幕（或预估标注）","视觉规范.md 回写","plan.json + 风格试片报告（增量风格）"],
+    gate: "①试片覆盖开场/核心动画/密集画面三类 ②横竖双版分别检查 ③TTS 音频为真实合成、字幕按真实句长（自录模式预估并标注）④渲到独立节点 ⑤用户明确确认（确认点②）⑥批评逐条回写视觉规范.md ⑦增量风格走演练链路（plan --rehearsal → render --pilot → 风格验收 --stage pilot），pilot 报告与试片一并经用户确认",
+    prompt: "出双版试片再进全片制作：挑三类代表镜头各一段——开场镜头（定调）、核心动画（最复杂的原理/数据演示）、密集画面（信息最挤、读速最快），横版竖版各渲一份。TTS 模式先用云健把这三段真实合成，按真实句长排字幕与切镜；自录模式出旁白稿定稿 + 预估句长的无旁白样片（时间戳标「预估」）。每版检查：读不读得完、切点跟不跟句子、文字有没有出安全区。渲到独立节点别动主视频。我确认（确认点②）之后才进第 8 步，确认段落直接复用。增量风格改走演练链路：风格执行.py plan --rehearsal → render --pilot 出小样，再跑 风格验收.py --stage pilot 出对照报告，报告和小样一起给我确认。" },
+  { num: 8, name: "全片配音", phase: "④制作", hard: true,
+    brief: "句 hash 缓存；复用确认段；self 出旁白稿",
+    desc: "全片配音在试片确认之后扩量：逐句合成，逐句 hash 缓存，改一句只重合成一句。第 7 步确认过的段落直接复用，不重复合成。自录模式本步产出逐句编号旁白稿，不做音频接入。",
+    methods: ["复用第 2 步已生成的 <code>project.json</code>，不再重跑 plan（同一份确认内容单不重复创建项目；仅原稿变更经重新确认后换新输出路径再生成）；本步补 meta/shots，字段见 工具/时间轴.md","逐句 TTS：<code>python3 工具/新片配音.py project.json &lt;work_dir&gt;</code> 离线只复用句缓存/本地逐句音频、不联网不合成（sentences.json + voice_track.wav 48kHz + cache-manifest.json；缺句默认离线报缺退出码 2，用户明确授权才加 --online 联网合成）","<b>句 hash 缓存</b>：缓存键 = xpdub|音色|语速|格式|文本 的 sha1 前 16 位，落 cache/ 并登记 cache-manifest.json；改一句只重合成那一句","第 7 步确认段落<b>直接复用</b>，不重复合成","音色锁定：全片一个音色一个语速，中途不许换","句间停顿四档落进 timeline（连续动作 0.15–0.25 / 普通 0.25–0.4 / 重点 0.4–0.6 / 章节 0.6–0.9）","<b>self 自录模式</b>：本步产出逐句编号旁白稿（句号对齐镜号），字幕按预估句长排期，不做音频接入与校准"],
+    sources: ["BRIEF.md 音色决策","voice-calibration.md","试片确认段"],
+    inputs: ["旁白稿逐句文本"],
+    outputs: ["project.json + sentences.json","voice_track.wav（缓存）","旁白稿（self）"],
+    gate: "①全片一个音色一个语速 ②句 hash 缓存落盘、改句不重录全片 ③试片确认段复用 ④句间停顿按四档写进 timeline ⑤self 模式旁白稿逐句编号落盘",
+    prompt: "全片配音：直接复用第 2 步的 project.json，不重跑 plan（同一份确认内容单不重复创建；仅原稿变更重新确认后换新路径），本步补 meta/shots，再 python3 工具/新片配音.py project.json <work_dir> 用云健离线只复用句缓存/本地逐句音频（缺句默认报缺，联网合成须我明确授权 --online）；每句文本 hash 键缓存进 cache-manifest.md，改一句只重合成那一句，不要全量重录。第 7 步试片确认过的段落直接复用。句间停顿按四档写进 timeline（连续动作 0.15–0.25s / 普通 0.25–0.4s / 重点 0.4–0.6s / 章节切换 0.6–0.9s）。全片一个音色一个语速，中途不许换。自录模式只出逐句编号旁白稿，不做音频接入。" },
+  { num: 9, name: "真实时间轴精确分镜", phase: "④制作", hard: true,
+    brief: "实测回填，时间轴工具单源推导",
+    desc: "配音真实时长落定后，逐句实测回填并跑 工具/时间轴.py 生成精确时间轴——这是合成与渲染的唯一时间依据。只改时间不改内容：发现内容问题退回第 5 步（连带第 4 步），不许顺手改文案。",
+    methods: ["实测时间 merge 回填：<code>python3 工具/时间轴.py merge project.json &lt;实测时间.json&gt; --out timeline.json</code>（按句 ID 合并，ID/文字不符拒绝写盘；tts 必须 source:measured（estimated 会报错），self 用 estimated 并标注","<code>python3 工具/时间轴.py generate timeline.json --dir generated/</code>：帧边界 round(句起点×fps) 左闭右开，首镜 0 起、末镜 round(total×fps)，<b>禁止逐镜 ceil</b>","五件产物（structure/storyboard/口播稿/字幕 srt/发布章节）写进 <b>generated/</b> 子目录：单向生成，不覆盖策划文档，也<b>禁止反向生成</b>","<code>check timeline.json --dir generated/</code> 到 0 错误；交付前 <code>check --approved &lt;已确认内容单.md&gt;</code> 独立比对原文；正式交付 <code>check --dir generated/ --strict</code>；改动后 <code>affected 旧.json 新.json</code> 列受影响镜头","双版<b>共享逐句时间戳</b>；字幕整句一次上屏口径在此核对（不许逐字蹦）"],
+    sources: ["第 8 步逐句 mp3 与实测时长","timeline.json（策划版）","工具/时间轴.py + 工具/时间轴.md"],
+    inputs: ["真实逐句时长"],
+    outputs: ["timeline.json（源，实测版）","generated/ 五件","字幕 srt 草案"],
+    gate: "①merge 按句 ID 回填（ID/文字不符拒绝写盘）；tts 全部 measured（estimated 报错）②帧边界由时间轴工具 round(t×fps) 左闭右开推导、无逐镜 ceil ③五件只写 generated/ 不覆盖策划文档、禁反向 ④check 0 错误、affected 列出受影响镜头 ⑤只改时间不改内容；发现内容问题回第 5 步（连带第 4 步）",
+    prompt: "配音真实时长出来了，做时间轴精确化：先用 python3 工具/时间轴.py merge project.json <实测时间.json> --out timeline.json 按句 ID 回填实测起点/终点（含停顿；ID/文字不符会拒绝写盘），然后跑 python3 工具/时间轴.py generate timeline.json --dir generated/——帧边界由工具按 round(句起点×fps) 左闭右开推导，不许逐镜 ceil 自算帧数；五件产物写进 generated/ 子目录，不覆盖策划文档，也不许反向生成。再跑 check timeline.json --dir generated/ 到 0 错误，交付前加 check --approved <已确认内容单.md> 原稿比对、正式交付 check --dir generated/ --strict，改动后用 affected 列受影响镜头。只改时间不改内容，内容问题退回第 5 步。改一句旁白只按句重合成（hash 缓存），不要全量重录。" },
+  { num: 10, name: "组件开发与场景", phase: "④制作", hard: true,
+    brief: "视觉规范闸先行；场景 13 条硬闸；组件登记",
+    desc: "写场景前先落 视觉规范.md（复制 视觉规范模板.md，12 月 17 日视觉规则），否则动画默认值会把片子做成廉价动画合集。复用第 6 步清单里的工程内组件直接引入；新组件开发后登记进 cache-manifest.md。帧区间只消费第 9 步 generated/ 产物；场景与组件按内容哈希缓存（改一镜只重渲一镜）。",
+    methods: ["<b>视觉规范闸</b>：先落 视觉规范.md（复制 视觉规范模板.md）——反风格元素清单、字号/间距/颜色口径、每个镜头卡的动效风格","<b>组件复用</b>：对照第 6 步清单直接引入工程内组件；新组件写完<b>登记</b>进 cache-manifest.md（组件名/参数/依赖场景/首用片）","<b>帧区间只消费 generated/</b>：timeline.json 是源不是产物，禁止从 storyboard 反向生成帧数","单场景代码 ≤<b>120 行</b>，超了拆子组件或复用组件；相对帧（delay 相对入场）+ clamp（p 0..1）+ 幂等（同输入同输出）","随机效果 <b>seeded</b>（seed 显式传参），双版渲染一致；颜色从 <b>theme.ts</b> 取，不散落 hex；入场动效统一 <b>0.12s</b>","<b>冒烟先行</b>：每场景 × p≈0/中段/终态 × 双画幅各渲 1 帧，字形、截断、占位全过再全量；底层守卫防 NaN/undefined 入图","<b>px/py 比例</b>（不许写死）、无 ✓✗ 符号、SCENES 函数列表齐、<b>终态帧</b>肉眼检查每个场景 p=1 帧排版、<b>grep 旧段号</b> 0 命中（改结构后）","<b>增量缓存</b>：场景与组件按内容哈希缓存，缓存键登记进工程（改一镜只重渲一镜）"],
+    sources: ["视觉规范模板.md（12/17 视觉规则）","generated/ 五件（帧区间）","工具/时间轴.md"],
+    inputs: ["storyboard 精确版、视觉规范.md、组件复用清单"],
+    outputs: ["scene-*.tsx","theme.ts","STYLE.md","视觉规范.md","cache-manifest.md 组件登记"],
+    gate: "①单场景 ≤120 行 ②相对帧号 ③引擎契约（clamp/幂等/seeded）④theme.ts 取色 ⑤S型缓动同曲线 ⑥VW/VH 等轴 + 安全区 ⑦冒烟先行 + 底层守卫 ⑧px/py 比例、无 ✓✗、SCENES 函数列表 ⑨终态帧检查 ⑩视觉规范.md 先落盘 ⑪新组件登记 cache-manifest.md、复用组件未重复造轮 ⑫帧区间只消费 generated/（timeline.json 是源不是产物，禁反向） ⑬grep 旧段号 0 命中",
+    prompt: "写场景代码前先落 视觉规范.md（复制 视觉规范模板.md，把 12 月 17 日视觉规则原样带进来）：反风格元素清单、字号/间距/颜色、每个镜头卡动效风格。然后逐场景开发：单场景 ≤120 行，相对帧号，clamp 0..1，幂等，随机效果 seeded，颜色从 theme.ts 取，入场 0.12s；先冒烟渲关键帧（每场景 p≈0/中段/终态 × 双画幅），字形截断占位全过再全量；底层守卫防 NaN/undefined 入图；px/py 用比例不写死；无 ✓✗；SCENES 函数列表齐；终态帧肉眼检查。可复用组件从第 6 步清单直接引入，新组件写完登记进 cache-manifest.md；帧区间只消费第 9 步 generated/ 产物，timeline.json 是源不是产物，不要从 storyboard 反向生成帧数。" },
+  { num: 11, name: "双版全片低清预览（确认点③·复杂片）", phase: "④制作", hard: false,
+    brief: "低清双版全片自检；复杂片确认后才渲高清",
+    desc: "高清渲染是最贵的一步。低清全片预览把「节奏不对 / 排版崩 / 动画没接上」在渲染前暴露；复杂片在此设第三个用户确认点。低清预览只看节奏、排版、动画衔接，不判画质（画质第 12 步渲染后按 CRF/1:1 局部判）。",
+    methods: ["低清参数渲<b>双版全片</b>（如 1080P 工程渲 540p），只看节奏/排版/动画衔接，不判画质","自检：motion_qa（黑场/冻结/闪烁/静止/空白）+ 终态帧排版抽查 + 字幕不压主体","发现结构/节奏问题 → 走 §1.5 返工口径回对应步骤；排版问题 → 回第 10 步","<b>复杂片</b>（分段长片 超过 8 分钟 / 证据卡片流 / 经历过 ≥1 轮结构返工）交用户确认（确认点③）；简单片自检全绿可直进阶段五，但预览本身不许跳"],
+    sources: ["timeline.json 精确版","scene-*.tsx","motion_qa 自检"],
+    inputs: ["双版低清全片"],
+    outputs: ["preview-low-h.mp4 / preview-low-v.mp4","自检记录"],
+    gate: "①双版低清全片渲完 ②自检项 0 红（黑场/冻结/闪烁/整镜静止/字幕压主体）③复杂片用户明确确认（确认点③）④低清预览不用于画质判断",
+    prompt: "高清渲染前先出低清预览：双版全片各渲一份低清（只看节奏、排版、动画衔接，不判画质），跑 motion_qa 自检黑场/冻结/闪烁/静止/字幕压主体。发现结构或节奏问题走返工口径回对应步骤，排版问题回第 10 步。复杂片（分段长片 超过 8 分钟 / 证据卡片流 / 经历过结构返工）把预览给我确认（确认点③），我点头才开高清渲染。" },
+  { num: 12, name: "高清渲染与尾卡封装", phase: "⑤渲染", hard: true,
+    brief: "增量渲染 + 尾卡 + 拼接导出，verify 初验",
+    desc: "高清渲染（增量：内容哈希未变的镜直接复用缓存，只重渲改动镜）+ 尾卡制作 + 拼接响度导出。导出前跑一次 verify.sh 初验，适用项全过才进第 13 步正式验收。",
+    methods: ["<b>增量渲染</b>：<code>python3 工具/增量渲染.py timeline.json --scene scene.py --out &lt;输出目录&gt; [--cache &lt;缓存目录&gt;] [--tmp &lt;临时目录&gt;]</code>（双版逐镜增量渲染 + 逐帧 boxes jsonl；scene.py 契约 render(side,local,g,w,h,fps,sentences,shot)→(PIL.Image, boxes)，见 工具/增量渲染.md）；内容哈希未变的镜直接复用缓存（FP_VERSION=fp3-review7-v1），只重渲改动镜；tts 必须给 meta.audio 且音轨时长≥画面（误差≤0.05s）","<b>尾卡</b>：台词只用第 2 步交付定义确认过的内容，不许强加 888 / 下期见 / 模板 CTA；tts 模式先合成音频确认时长、响度和正片对齐（RMS 差 ≤1dB），self 模式跳过音频合成；横竖各出一张卡，卡片文字放底部安全区","<b>拼接</b>：视频和音频分开拼再 mux，不许 concat -c copy 一把梭（会截断音频）","<b>多段合龙配方</b>：concat filter + 重编码 + apad 补齐音频（tpad 只适用视频流，音频必须 apad），-f mp4 + mux + ffprobe 校验","<b>导出规格</b>：CRF 18 恒定质量不设码率上限；音频有 aac_at 走 256k、无则原生 aac 320k 双声道、48kHz（实测 ≥250kbps）；bt709 三标签；+faststart；30fps","<b>成片音轨无 BGM</b>：只留旁白 + 音效，配乐走 bgm-清单.md","跑 <code>bash verify.sh &lt;mp4&gt; &lt;总时长&gt; &lt;尾卡起点或空串&gt; &lt;WxH&gt; tts</code>（self 模式第 5 参数传 self）初验一遍，适用项全过才进第 13 步"],
+    sources: ["第 11 步确认的低清全片（改高清参数）","尾卡文案（BRIEF.md CTA）","分段制作规范.md（合龙配方）"],
+    inputs: ["场景代码 + 组件 + 音轨"],
+    outputs: ["成片双版 mp4","horizontal.jsonl / vertical.jsonl（逐帧 boxes）","tail/ 尾卡","验收日志（初验）"],
+    gate: "①CRF18 + 音频 256k（aac_at）/320k（原生 aac 双声道）、48kHz、实测 ≥250kbps + bt709 三标签 + faststart 全打 ②尾卡响度和正片 RMS 差 ≤1dB（tts 有音轨时，self 跳过并写明） ③成片无 BGM（音轨只旁白 + 音效）④横竖两版文案/时间点/尾卡一致、尾卡内容与交付定义一致（无强加话术） ⑤拼接不用 concat -c copy ⑥增量缓存生效（没改的镜不重渲）⑦verify.sh 初验适用项全过",
+    prompt: "渲高清成片（改过的镜才重渲，没变的直接复用缓存），然后做尾卡：台词只用第 2 步交付定义确认过的内容，不许强加 888 / 下期见 / 模板 CTA；tts 模式先合成音频确认时长、响度和正片对齐，self 模式跳过音频合成；横竖各出一张卡，卡片文字放底部安全区。拼接时视频和音频分开拼再 mux，不要用 concat -c copy 一把梭；音频补长用 apad（tpad 只适用视频）。导出：CRF 18 恒定质量不设码率上限，音频有 aac_at 走 256k、无则原生 aac 320k 双声道，48kHz、实测 ≥250kbps；bt709 三标签，+faststart。不要给成片加 BGM，音轨只留旁白和音效。跑 bash verify.sh <mp4> <总时长> <尾卡起点或空串> <WxH> tts（self 模式第 5 参数传 self）初验一遍，适用项全过才进第 13 步。增量风格（plan.json 为 style-plan/1）改用 工具/风格执行.py render <plan.json> --out <成片目录> --cache <缓存目录> 出正式成片，编码与封装规格不变（链路见 PIPELINE.md §1.6）。" },
+  { num: 13, name: "技术内容自动验收", phase: "⑥验收", hard: true,
+    brief: "verify.sh 五参数 + 逐帧/抽检全跑，脚本判",
+    desc: "把「能脚本判的」全部脚本判，产出一份机器验收日志；人工判断留给第 14 步。正式口径五参数；逐帧项与抽检项按 §0.7 口径跑全。",
+    methods: ["<code>bash verify.sh &lt;mp4&gt; &lt;总时长&gt; &lt;尾卡起点|空串&gt; &lt;WxH&gt; &lt;tts|self&gt;</code> 双版各跑一次——正式口径五参数；旧四参调用仅限探查，不许当正式交付口径","<b>tts / self 语义</b>：tts = TTS 旁白交付，音轨硬闸全适用（实测 ≥250kbps/48kHz、音流≈总时长、RMS）；self = 自录无旁白交付，脚本对无音轨项自动 SKIP、日志写明「自录模式：音频项按无音轨跳过」，人工确认项（音轨无 BGM、可读性、安全区）仍须第 14 步覆盖","<b>逐帧项</b>（§0.7）：解码错误 0（-v error 全量）、帧数±1、freezedetect 映射回镜号、安全区扫描 frames_with_out=0","<b>像素级机械验收</b>：<code>python3 工具/视觉验收.py &lt;mp4&gt; --timeline timeline.json --boxes &lt;横|竖&gt;.jsonl --report qa/视觉验收-&lt;横|竖&gt;.json</code> 双版各跑一次、退出码 0（安全区/越界/粘连/重叠/整句包围盒跳变/黑场/冻结/工具失败全查，--no-strict 仅探查）",
+"<b>抽检项</b>：信息密度（3 镜）、画质 1:1 局部（抽帧看色带/马赛克）","motion_qa 报告归档进 qa/","<b>增量风格一致性验收</b>：<code>python3 工具/风格验收.py --plan &lt;plan.json&gt; --media-dir &lt;成片目录&gt; --out &lt;报告目录&gt; --stage final</code> 退出码 0——报告分技术实测 / 执行证据 / 人工判断三区（PIPELINE.md §1.6）"],
+    sources: ["verify.sh（五参数）","§0.7 逐帧与抽检口径","工具/视觉验收.py + 增量渲染 boxes jsonl"],
+    inputs: ["两版成片 mp4"],
+    outputs: ["qa/auto-check.md","verify 日志","motion_qa 报告","风格一致性验收报告（增量风格 final）"],
+    gate: "①双版 verify.sh 五参数适用项全 PASS ②视觉验收.py 横竖退出码 0；逐帧项零FAIL、抽检项零FAIL ③30fps 与声明一致（帧数闸隐含）④qa/auto-check.md 落盘含全部实测数字 ⑤增量风格 风格验收.py --stage final 退出码 0（三区报告齐全）",
+    prompt: "正式验收跑五参数：bash verify.sh <mp4> <总时长> <尾卡起点|空串> <WxH> <tts|self>，双版各跑一次。tts = TTS 交付，音频硬闸全适用；self = 自录无旁白交付，音频项自动 SKIP 并在日志写明。逐帧项（解码错误、帧数、冻结、安全区扫描）与抽检项（字幕包围盒、信息密度）按 0.7 口径跑全，qa/auto-check.md 落盘全部实测数字。任何一项 FAIL 先修再交付。增量风格再加一道：python3 工具/风格验收.py --plan plan.json --media-dir <成片目录> --out <报告目录> --stage final，退出码 0 才算过。" },
+  { num: 14, name: "逐镜视听知识复核", phase: "⑥验收", hard: true,
+    brief: "视觉/听觉/知识三问；只对账不改结构",
+    desc: "剪辑思维复核扩展为逐镜三问：视觉（画面变化兑现功能标签与语义六要素）、听觉（旁白可懂、字幕对位、数字念法）、知识（论断与第 1 步 fact-check 一致、无幻觉）。对账而非重定：结构上的偏差先判定影响范围，再按 §1.5 确定返工范围。",
+    methods: ["逐镜<b>三问表</b>（镜号 × 视觉/听觉/知识 × 实测证据）","<b>视觉问</b>：画面变化兑现 structure.md 功能标签与语义六要素（初态→触发→变化→结果）","<b>听觉问</b>：旁白可懂、字幕对位、数字念法正确、句间停顿四档执行","<b>知识问</b>：以第 1 步 fact-check.md 为基准，成片旁白与画面不得引入 fact-check 里不存在或标「删除」的论断","再和成片实测对账，每条给帧号与秒数：刺激点兑现 / 按片形对节奏 / 每段钩子兑现 / 抽 3 镜核信息读取时间 vs 镜长 / 过程性镜头压成旁白 / 线性动画与 CTA 黑场秒数 / 功能标签逐镜兑现无表外新刺激 / 字幕包围盒与冻结实测","有偏差先判定影响范围再返工（§1.5）：字幕只修受影响版；单句变更重走 8→9→12；结构级变更退回第 4 步"],
+    sources: ["structure.md（六条）","storyboard.md（精确版）","fact-check.md","qa/auto-check.md"],
+    inputs: ["成片双版 + 分镜精确版"],
+    outputs: ["qa/think-check.md"],
+    gate: "①刺激点兑现与帧号 ②按片形对节奏 ③每段钩子兑现 ④抽 3 镜核对信息读取时间 vs 镜长 ⑤过程性镜头压成旁白 ⑥线性动画与 CTA 黑场秒数 ⑦功能标签逐镜兑现、无表外新刺激 ⑧字幕包围盒与冻结实测 ⑨逐镜三问表全覆盖且知识问与 fact-check 一致",
+    prompt: "出片前做逐镜视听知识复核，只对账不重定。逐镜三问：视觉——画面变化是否兑现 structure.md 的功能标签与语义六要素（初态→触发→变化→结果）；听觉——旁白可懂、字幕对位、数字念法正确；知识——每条论断与第 1 步 fact-check.md 一致，没有引入核验时已删除的论断。再和成片实测对账，每条给帧号与秒数：①刺激点兑现与帧号 ②按片形对节奏 ③每段钩子兑现 ④抽 3 镜核对信息读取时间与镜长 ⑤过程性镜头是否压成旁白 ⑥线性动画与 CTA 黑场秒数 ⑦功能标签逐镜兑现、无表外新刺激 ⑧字幕包围盒与冻结实测。有偏差先判定影响范围再返工。" },
+  { num: 15, name: "封面与元数据", phase: "⑦发布", hard: false,
+    brief: "双版封面两方案；平台元数据与 BGM 清单",
+    desc: "封面按第 1 步构思方向出（回看 fact-check 与封面构思），不许临拍凑数。元数据逐平台落盘：B站投稿信息、抖音文案与标签。bgm-清单.md 与 README 音轨口径都必须有实测依据。",
+    methods: ["<b>封面</b>：按第 1 步构思方向，横竖各出 ≥2 版方案给用户挑；文字放安全区；不许未告知用户就用 AI 生图硬凑","<b>选帧</b>：手动选帧（信息峰值），不许偷懒截第一帧；单帧导出要 -update 1","<b>元数据</b>：逐平台落盘——B站标题/简介/标签/分区，抖音文案/话题/封面文案","<b>bgm-清单.md</b>：3–5 首候选 + 风格情绪 + 适用段落；成片音轨无 BGM（只旁白 + 音效）","<b>README 音轨口径</b>：volumedetect 实测后落笔（音轨描述必须有实测数据）"],
+    sources: ["BRIEF.md 封面构思","fact-check.md","成片帧"],
+    inputs: ["成片双版、元数据要素"],
+    outputs: ["cover-h/v.png（各 ≥2 版）","metadata.md","bgm-清单.md","交付清单"],
+    gate: "①封面按第 1 步构思出 ≥2 版、文字落安全区 ②手动选帧（非第一帧）、-update 1 ③元数据逐平台落盘 ④bgm-清单 3–5 首候选、成片无 BGM ⑤README 音轨口径有 volumedetect 实测",
+    prompt: "封面按第 1 步构思的方向出：横竖各出两版方案给我挑，文字放安全区，不许未告知我就用 AI 生图硬凑；选帧手动挑信息峰值的那一帧，不要偷懒截第一帧（单帧导出记得 -update 1）。元数据逐平台落盘：B站标题/简介/标签/分区，抖音文案/话题/封面文案。bgm-清单.md 3–5 首候选（风格情绪 + 适用段落），成片音轨无 BGM。README 里的音轨口径用 volumedetect 实测后落笔，别凭印象写。" },
+  { num: 16, name: "归档沉淀（工程源保留 · 增量缓存）", phase: "⑦发布", hard: false,
+    brief: "product/ 归档；工程源保留；缓存登记；经验回写",
+    desc: "片子可发布后，把工程资产沉淀成下一片的复用资产：结构/分镜/场景代码/时间轴/旁白稿是唯一能重出片的源，默认保留；缓存登记让下一片同类内容直接复用，不重合成不重渲。",
+    methods: ["归档按 §3 命名进 <b>product/&lt;YYYY-MM-DD&gt;-&lt;系列标题&gt;/</b>；所有中间产物落 remake/&lt;系列名&gt;/，交片后清空该子目录；工具自测落 remake/_selftest/","<b>工程源保留</b>：structure.md、storyboard.md、scene-*.tsx、captions.ts、timeline.json、voice.script.md、BRIEF.md、fact-check.md、视觉规范.md 默认保留在工程目录；删除必须经用户逐项确认","<b>增量缓存</b>：落盘 cache-manifest.md——逐句 TTS 缓存（hash 键 → mp3 路径）、组件缓存与渲染缓存（内容哈希 → 产物）、可复用组件清单（组件名/参数/依赖场景/首次使用片）","<b>素材索引</b>：<code>python3 工具/素材索引.py build &lt;工程根&gt;… [--meta 用途.json]</code> 登记可复用素材与组件（sha256 去重、增量更新、多根跨项目），下一片 search 直接查",
+"<b>沉淀回写</b>：本片新踩的坑与新经验回写 PIPELINE.md 第 4 节与对应步骤；改流程先改本文件并升版本号"],
+    sources: ["工程目录全部源文件","cache-manifest.md"],
+    inputs: ["全部产物与源码"],
+    outputs: ["product/ 系列文件夹","cache-manifest.md","回写记录"],
+    gate: "①product/ 目录齐全且只装最终产物 ②中间产物已清理 ③cache-manifest.md 落盘（缓存键、路径、可复用结论）④本片新经验已回写（无则写「无新增」）⑤README.md 写明验收命令与工程源码位置",
+    prompt: "归档沉淀：成片按 product/<YYYY-MM-DD>-<系列标题>/ 归档，只装最终产物，清掉该系列的 remake/&lt;系列名&gt;/。工程源（structure/storyboard/scene-*/timeline/voice.script/BRIEF/fact-check/视觉规范.md）默认保留，要删必须我逐项确认。落盘 cache-manifest.md：逐句 TTS 缓存键与路径、组件与渲染缓存、可复用组件清单（组件名/参数/依赖场景），下一片直接复用。最后把本片新踩的坑回写 PIPELINE.md 第 4 节，没有就写「无新增」。" },
+];
+
+const STYLES = [
+  {
+    name: "A · 黑底大字快剪",
+    one: "整屏大字 + 高对比底色 + 快节奏音画对位，B站知识区最耐看的土法。",
+    swatches: ["#000000", "#FFD400", "#FF4D4D", "#FFFFFF"],
+    src: "B 站知识区爆款拆解",
+    grain: "手法经验",
+    items: [
+      "Tokens: 纯黑底 + 单强调色（黄 #FFD400 或红 #FF4D4D），全片只允许一个强调色",
+      "字体: 黑体加粗，大字占屏 60–70%，一屏一句话，不搞花字",
+      "节奏: 每字卡 1.5–2.5s 硬切，音效卡点；数字用超大号强调",
+      "适用: 观点输出、数据对比、快节奏吐槽向内容"
+    ]
+  },
+  {
+    name: "B · 奶油卡片动效",
+    one: "圆角卡片 + 柔和底色 + 微动效，亲和系科普首选。",
+    swatches: ["#FFF6E8", "#FFB6C1", "#7EC8A9", "#5A4632"],
+    src: "小红书风科普拆解",
+    grain: "手法经验",
+    items: [
+      "Tokens: 奶油底 #FFF6E8 + 粉/绿双辅色 + 深棕正文 #5A4632",
+      "字体: 圆体标题 + 黑体正文；卡片圆角 16–24px，投影极淡",
+      "动效: 卡片入场 0.12s 缓动 + 微弹；一次只进一张卡，不许同时飞五个元素",
+      "适用: 生活经验、健康、情感、轻科普"
+    ]
+  },
+  {
+    name: "黑网格 · AI工具教程",
+    one: "暗底网格 + 屏幕录制框 + 步骤编号，教程感拉满。",
+    swatches: ["#0D1117", "#161B22", "#58A6FF", "#3FB950"],
+    src: "GitHub 风格 + 工具教程范式",
+    grain: "手法经验",
+    items: [
+      "Tokens: 暗底 #0D1117 + 网格线 + 蓝 #58A6FF 强调 + 绿 #3FB950 成功态",
+      "版式: 屏幕录制窗口占 70%，步骤编号 chip 左上角，命令行用等宽字体",
+      "节奏: 每步一个动作 + 一句旁白，操作过程 1.2–1.5× 速，关键步骤恢复原速",
+      "适用: AI 工具上手、软件评测、开发环境教程"
+    ]
+  },
+  {
+    name: "纸墨 · yeli-ink-paper",
+    one: "米黄纸面网格底 + 白卡承载 + 金色唯一强调，温和纸墨质感。",
+    swatches: ["#F1EAD9", "#FFFFFF", "#C0942C", "#1F1F1F"],
+    src: "该风格首次成片色板回填（已脱敏）",
+    grain: "管线规范",
+    items: [
+      "Tokens: 米金纸底 #F1EAD9 + 白卡 #FFFFFF；金色 #C0942C 唯一强调（数字/下划线/印章）；field #E4DED2 分区底、border #E3D9C2 描边",
+      "字体: 标题 SERIF（书卷感），正文 SANS，数字/代码 MONO",
+      "材质: page 色底 + 低对比网格线（border 色 opacity ≤0.15），可叠 paper/grain 纹理；白卡软阴影，不做玻璃拟态",
+      "排版: 大字卡 10–14% 画高（SERIF），正文卡 ≥3.5%；每句口播=一景，硬切为主；图表承载数字证据",
+      "适用: 单概念深度讲解、人物故事、需长停留阅读的知识点；完整 tokens：styles/yeli-ink-paper.md"
+    ]
+  },
+  {
+    name: "炭黑 · yeli-ink-dark",
+    one: "炭黑底 + 大字白卡 + 品牌紫主强调 / 品牌橙次级强调，科技感暗色科普。",
+    swatches: ["#1b1c21", "#18171c", "#743CD3", "#E6AD54"],
+    src: "该风格首次成片色板回填（已脱敏）",
+    grain: "管线规范",
+    items: [
+      "Tokens: 炭黑底 #1b1c21 / 卡面 #18171c / 分区 #22222a；品牌紫 #743CD3=高亮/连线/图形（主强调），品牌橙 #E6AD54=计数/印章/次级强调，紫橙分工不互换",
+      "字体: 标题 SANS 加粗（暗底大字更清晰），引文 SERIF，数字 MONO",
+      "材质: 暗底叠极低对比网格/噪点（白 ≤0.13）；玻璃拟态仅限数据面板",
+      "排版: 大字卡 10–14% 画高、胶囊标题 5–6%、底部字幕带 66% 宽白字黑描边、章节 chip 左上；图源标注（arXiv:xxxx / 产品名），产品只用文字不出现 Logo",
+      "适用: 架构/原理对比、论文解读、AI 工具科普；完整 tokens：styles/yeli-ink-dark.md"
+    ]
+  },
+  {
+    name: "证据卡片流",
+    one: "紫黑底 + 一屏一张证据卡 + 图源标注，重考据内容专用。",
+    swatches: ["#1a1033", "#241647", "#B98BFF", "#F2F2F7"],
+    src: "论文解读系列实战回填",
+    grain: "管线规范",
+    items: [
+      "Tokens: 紫黑底 #1a1033 + 卡面 #241647 + 紫 #B98BFF 强调 + 浅灰正文 #F2F2F7",
+      "版式: 一屏一张证据卡，卡上带来源标注（论文/文档/数据集）",
+      "节奏: 每卡 4–6s，停够读完整卡；结论卡停留时间 ×1.5",
+      "适用: 论文解读、长文考据、多方观点对比"
+    ]
+  },
+  {
+    name: "增量风格（styles/<slug>/）",
+    one: "拆解入库的已审核增量目录：style.json 机器接口 + 五件套 + examples/ 参考示例（8 项）。",
+    swatches: ["#FFFFFF", "#E4E4E4", "#888888", "#222222"],
+    src: "风格拆解登记（收据校验通过）",
+    grain: "增量风格",
+    items: [
+      "style.json (video-style/1)：layout/typography/animation/camera/rhythm/bindings，键精确匹配；easing 白名单 linear/easeOutCubic/easeInOutCubic；zoomScale 1–1.3；bindings 为语义标签→组件卡映射",
+      "选定后先读完整包（规范完整/组件动效清单/style.json/技术实现规范.md）并落盘 风格规则记录.md（PIPELINE.md §1.6），只记 sha 不算对照；正式逐镜方案 风格执行方案.md 待分镜与时间轴就绪再生成，第 2 步不要求生成或渲染",
+      "逐镜组件匹配：显式 component → bindings 最长命中 → keywords，全不命中报错，不静默换卡；缺失组件第 10 步开发登记，第二项目才复用",
+      "试片链路：风格执行.py plan --rehearsal → render --pilot → 风格验收.py --stage pilot；生产 plan/render → 成片 风格验收.py --stage final；legacy 六套参数不生效并写缺口表，不许拿默认参数冒充"
+    ]
+  }
+];
+
+const STYLE_COMMON = [
+  "六套+已审核新增规范共同底线：字号 ≥3.5%（1080P 下 ≥38px）",
+  "文字永远落在播放安全区（横 4.7/17.6/4.7/11.1 · 竖 5.5/14/17.9/22.8）",
+  "一屏一个信息主体；强调色每屏最多一种；数字口语化",
+  "差异只在底色/字体/承载物：黑底大字 / 奶油卡片 / 黑网格3D / 纸墨 / 炭黑 / 证据卡片流紫黑",
+  "增量风格以 style.json 真实参数为准（字号/动画/节奏/缩放/bindings），不拿 legacy 默认参数冒充完整新风格",
+  "逐镜组件全不命中要报错补映射；演练收据不进正式交付（风格验收 --stage final 直接失败）"
+];
+
+// ===== 渲染 =====
+const flowEl = document.getElementById("flow");
+const detailEl = document.getElementById("detail");
+const legendHard = document.getElementById("legendHard");
+const stylebarEl = document.getElementById("stylebar");
+const styleDetailEl = document.getElementById("styleDetail");
+let COLS = 4;
+
+function chipHtml(s) {
+  let h = '<span class="chip phase">' + s.phase + '</span>';
+  h += s.hard ? '<span class="chip hard">硬环节</span>' : '<span class="chip soft">软环节</span>';
+  if (s.name.includes("确认点①")) h += '<span class="chip confirm">确认点①</span>';
+  if (s.name.includes("确认点②")) h += '<span class="chip confirm">确认点②</span>';
+  if (s.name.includes("确认点③")) h += '<span class="chip confirm">确认点③</span>';
+  return h;
+}
+
+function renderFlow() {
+  flowEl.innerHTML = STEPS.map((s, i) => {
+    const row = Math.floor(i / COLS);
+    const rtl = row % 2 === 1;
+    const inner =
+      '<div class="step-num">第 ' + s.num + ' 步</div>' +
+      '<div class="step-name">' + s.name.replace(/（确认点[①②③][^）]*）/g, "") + '</div>' +
+      '<div class="step-brief">' + s.brief + '</div>' +
+      '<div class="chips">' + chipHtml(s) + '</div>';
+    return '<div class="step-card" data-i="' + i + '" style="' + (rtl ? "grid-column:" + (COLS - (i % COLS)) : "") + '">' + inner + '</div>';
+  }).join("");
+  const hardList = STEPS.filter(s => s.hard).map(s => "第" + s.num + "步");
+  const softList = STEPS.filter(s => !s.hard).map(s => "第" + s.num + "步");
+  legendHard.innerHTML =
+    '<span class="hard">硬环节（' + hardList.length + '）：' + hardList.join("、") + ' —— 不过不许进下一步</span>' +
+    '<span class="soft">软环节（' + softList.length + '）：' + softList.join("、") + ' —— 产物必须落盘、可跳过自检但不可跳过落盘</span>';
+}
+
+function showStep(i) {
+  const s = STEPS[i];
+  document.querySelectorAll(".step-card").forEach(el => el.classList.toggle("active", +el.dataset.i === i));
+  detailEl.classList.add("show");
+  detailEl.innerHTML =
+    '<h3>第 ' + s.num + ' 步 · ' + s.name + '</h3>' +
+    '<div class="chips">' + chipHtml(s) + '</div>' +
+    '<p class="desc">' + s.desc + '</p>' +
+    '<h4>实现方法</h4><ul>' + s.methods.map(m => "<li>" + m + "</li>").join("") + '</ul>' +
+    '<h4>来源与检索</h4><ul>' + s.sources.map(m => "<li>" + m + "</li>").join("") + '</ul>' +
+    '<h4>输入</h4><ul>' + s.inputs.map(m => "<li>" + m + "</li>").join("") + '</ul>' +
+    '<h4>输出（产物必须落盘）</h4><ul>' + s.outputs.map(m => "<li>" + m + "</li>").join("") + '</ul>' +
+    '<div class="gate"><b>硬闸（不满足不许进下一步）</b><br>' + s.gate + '</div>' +
+    '<h4>提示词模板</h4><div class="prompt">' + s.prompt + '</div>';
+  detailEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function renderStyles() {
+  stylebarEl.innerHTML = STYLES.map((st, i) => {
+    return '<div class="style-card" data-si="' + i + '">' +
+      '<div class="style-name">' + st.name + '</div>' +
+      '<div class="style-one">' + st.one + '</div>' +
+      '<div class="swatches">' + st.swatches.map(c => '<div class="swatch" style="background:' + c + '"></div>').join("") + '</div>' +
+      '<div class="style-src">' + st.src + " · " + st.grain + '</div>' +
+      '</div>';
+  }).join("");
+}
+
+function showStyle(i) {
+  const st = STYLES[i];
+  document.querySelectorAll(".style-card").forEach(el => el.classList.toggle("active", +el.dataset.si === i));
+  styleDetailEl.classList.add("show");
+  styleDetailEl.innerHTML =
+    '<h3>' + st.name + '</h3>' +
+    '<p class="desc">' + st.one + '</p>' +
+    '<h4>规范条目</h4><ul>' + st.items.map(m => "<li>" + m + "</li>").join("") + '</ul>' +
+    '<h4>六套+已审核新增共同底线</h4><ul>' + STYLE_COMMON.map(m => "<li>" + m + "</li>").join("") + '</ul>';
+  styleDetailEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+flowEl.addEventListener("click", e => {
+  const card = e.target.closest(".step-card");
+  if (card) showStep(+card.dataset.i);
+});
+stylebarEl.addEventListener("click", e => {
+  const card = e.target.closest(".style-card");
+  if (card) showStyle(+card.dataset.si);
+});
+
+function layoutForWidth() {
+  COLS = window.innerWidth < 900 ? 2 : 4;
+  renderFlow();
+}
+window.addEventListener("resize", layoutForWidth);
+layoutForWidth();
+renderStyles();
+showStep(0);
+showStyle(0);
+</script>
+</body>
+</html>

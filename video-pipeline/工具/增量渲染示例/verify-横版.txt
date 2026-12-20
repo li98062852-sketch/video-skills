@@ -1,0 +1,15 @@
+== verify 工具/增量渲染示例/小样输出/horizontal.mp4
+  info: video 7.500000s fps=30/1 1920x1080 h264 | audio nones 0ch  | format 7.500000s
+  [PASS] video start_time = 0.000000
+  [PASS] frames = 225 ≈ 7.500000s × 30/1
+  [PASS] self 模式：确认无音轨
+  [SKIP] 无音轨——音频码率检查跳过
+  [PASS] no decode errors (full a+v decode pass clean)
+  [PASS] total duration 7.500000 ≈ 7.5
+  [SKIP] 尾卡起点未传（可选：传第 3 参数启用正片/尾卡 RMS ≤1dB；确无尾卡传空串占位即可）
+  [PASS] colour tags bt709 (space/primaries/transfer)
+  [PASS] faststart (moov@36 < mdat@3334)
+  [PASS] resolution 1920x1080 = declared 1920x1080
+  [PASS] fps = 30/1 (30)
+  note: 人工确认项（脚本不判）：音轨无 BGM / 画面可读性 / 播放安全区（Y 轴向下；1080P 字幕底边竖 y≤1482、横 y≤959，4K 等比）
+== result: PASS exit=0

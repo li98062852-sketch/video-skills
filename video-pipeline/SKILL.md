@@ -3,18 +3,18 @@ name: video-pipeline
 description: 制作或修改视频、分镜、配音、封面及横竖版成片时使用。按七阶段十六步完成策划、试片、制作、验收与归档。
 ---
 
-# 视频制作产线 · 会话技能速查（v3.2 · 7 阶段 16 步）
+# 视频制作产线 · 会话技能速查（v3.4.2 · 7 阶段 16 步）
 
-任何视频任务（做片/改片/配音/封面/成片）开工先读本速查；细节与完整硬闸看 `PIPELINE.md`（唯一真相源）。工具文档：`tools/时间轴.py`（Python 单源时间轴工具，八子命令 plan/generate/check/merge/verify-docs/check-product/cache-key/affected，plan→merge 支撑「内容单→配音→时间轴」链路）、`tools/新片配音.py`（project.json 离线只复用句缓存/本地逐句音频、不联网不合成；联网合成需用户明确授权 `--online`；句 hash 缓存）、`tools/增量渲染.py`（timeline+scene.py 双版逐镜增量渲染，附逐帧 boxes jsonl）与 `tools/视觉验收.py`（timeline+boxes 像素级机械验收）、`tools/环境预检.py`（第 3 步前首跑、第 6 步按需复检）；命令与字段契约见 `tools/时间轴.md`、`tools/增量渲染.md`、`tools/视觉验收.md`、`配音与预检.md`。
+任何视频任务（做片/改片/配音/封面/成片）开工先读本速查；细节与完整硬闸看 `PIPELINE.md`（唯一真相源）。可视化版：`video-pipeline.html`。工具文档：`工具/时间轴.py`（Python 单源时间轴工具，九子命令 plan / styles / generate / check / merge / verify-docs / check-product / cache-key / affected，plan→merge 支撑「内容单→配音→时间轴」链路，`styles` 列风格库、`plan` 可选 `--style` 绑定库内风格）、`工具/新片配音.py`（project.json 离线只复用句缓存/本地逐句音频、不联网不合成；联网合成需用户明确授权 `--online`；句 hash 缓存）、`工具/增量渲染.py`（timeline+scene.py 双版逐镜增量渲染，附逐帧 boxes jsonl）与 `工具/视觉验收.py`（timeline+boxes 像素级机械验收）、`工具/环境预检.py`（第 3 步前首跑、第 6 步按需复检）、`工具/风格执行.py`（增量风格 plan/render/components：plan --rehearsal 演练、render --pilot 小样）与 `工具/风格验收.py`（--stage pilot|final 一致性验收）；命令与字段契约见 `工具/时间轴.md`、`工具/增量渲染.md`、`工具/视觉验收.md`、`工具/风格执行.md`、`工具/风格验收.md`、`配音与预检.md`。
 
 ## 硬性要求
 
 1. **按 7 阶段 16 步顺序执行**，不跳步、不合并、不先出片后补定义。三步确认点缺一不可：**①第 3 步口播时长校准 ②第 7 步双版试片 ③第 11 步低清预览（仅复杂片必确认）**。
 2. **双渠道是默认**：B站横版 1920×1080/30fps + 抖音竖版 1080×1920/30fps，共享同一旁白与逐句时间戳；画幅只有 1080P（默认）与 4K（横 3840×2160 / 竖 2160×3840，按需）两档；文字必须落在播放安全区（横 左4.7/上17.6/右4.7/下11.1，竖 左5.5/上14/右17.9/下22.8；1080P 字幕底边横 y≤959 / 竖 y≤1482，Y 轴向下，4K 等比）。**第 4/5 步是两步不许合并**：结构先进 `structure.md` 定死（剪辑思维六条 + 每镜功能标签 ≤12 字），第 5 步只把它落成可视化语义分镜（理解→目标→初态→触发→变化→结果，横竖独立布局）。
-3. **第 2 步先问再做**：受众继承（沿用项/变更项逐项确认）、风格六选一（黑底大字快剪 / 奶油卡片 / 黑网格 AI工具教程 / 纸墨 / 炭黑 / 证据卡片流）、旁白来源二选一（A · TTS 云健 yunjian 默认 / B · 用户自录 self，只交无旁白成片 + 逐句编号旁白稿）、目标时长、CTA——缺项就停；TTS 联网合成需用户明确授权（缺句时 tools/新片配音.py 默认离线报缺，经授权才加 --online）。**成片不加 BGM**，配乐只交 `bgm-清单.md`。**第 1 步内容事实核验先行**：fact-check.md 落盘、封面构思 ≥2 方向。**进第 3 步前先跑环境预检**（`python3 tools/环境预检.py --mode tts|self --log env-check.log`，第 6 步按需复检）；**第 3 步口播时长校准**：3.8 字/秒 + 停顿四档 → `voice-calibration.md` → 确认点①。
+3. **第 2 步先问再做**：受众继承（沿用项/变更项逐项确认）、风格六选一+已审核新增（黑底大字快剪 / 奶油卡片 / 黑网格 AI工具教程 / 纸墨 / 炭黑 / 证据卡片流，或 `styles/` 已审核入库风格，协议见 `styles/README.md`；选含 `style.json` 的增量风格先读完整规范/组件动效清单/风格包，落盘 `风格规则记录.md`（逐镜方案待分镜/时间轴后，PIPELINE.md §1.6；第 2 步不生成 plan.json、不渲染））、旁白来源二选一（A · TTS 云健 yunjian 默认 / B · 用户自录 self，只交无旁白成片 + 逐句编号旁白稿）、目标时长、CTA——缺项就停；TTS 联网合成需用户明确授权（缺句时 工具/新片配音.py 默认离线报缺，经授权才加 --online）。**成片不加 BGM**，配乐只交 `bgm-清单.md`。**第 1 步内容事实核验先行**：fact-check.md 落盘、封面构思 ≥2 方向。**进第 3 步前先跑环境预检**（`python3 工具/环境预检.py --mode tts|self --log env-check.log`，第 6 步按需复检）；**第 3 步口播时长校准**：3.8 字/秒 + 停顿四档 → `voice-calibration.md` → 确认点①。**内容单风格行**：拿到已确认内容单先核验 01 风格行，用 `python3 工具/时间轴.py styles` 列可加载风格（[内置]/[增量] 与拒绝原因），再 `plan <内容单> --out <project.json> --style <slug>` 经库校验写 `meta.style`；**project.json 只在第 2 步首次生成（01 无风格行也带 --style 接入已选风格），第 8 步复用、不重跑 plan**；源稿变更重新确认后换新路径。风格行已冲突、候选未拍板或落在库外一律先问用户，不许静默替换或自创库外风格。
 4. **每步必须落盘产物**：fact-check.md、BRIEF.md、voice-calibration.md、structure.md、storyboard.md、env-check.log、pilot.mp4、旁白稿、timeline.json 精确版、视觉规范.md、preview-low、成片、qa/auto-check.md、qa/think-check.md、封面、metadata.md、cache-manifest.md。没有产物 = 这一步没做。
-5. **交付前必须跑**：`bash verify.sh <mp4> <总时长> <尾卡起点|空串> <WxH> <tts|self>` —— **正式口径五参数**（旧四参调用仅限探查），输出 PASS/FAIL/SKIP，适用项全过才算完成；tts = TTS 交付音频硬闸全适用（实测 ≥250kbps/48kHz、音流≈总时长、RMS≤1dB），self = 自录无音轨、音频项自动 SKIP 并写明。**横竖正式交付五个参数都传**，确无尾卡第 3 参数传空串 `""`。外加第 13 步 qa/auto-check.md（逐帧/抽检口径跑全 + tools/视觉验收.py 横竖双版退出码 0）与第 14 步 qa/think-check.md（逐镜视听知识复核，只对账不改结构）。
-6. **环境假设先自检（第 3 步前首跑、第 6 步按需复检）**：优先跑 `python3 tools/环境预检.py --mode tts|self --log env-check.log`（python≥3.8 / ffmpeg / ffprobe / Pillow / 字体 VP_FONT_FILE / 音频编码探测（aac_at 256k，无则原生 aac 320k 双声道）实测 ≥250kbps+48kHz / edge_tts，用不到 `--skip`）；中文字卡用 Pillow 出 PNG（不依赖 ffmpeg drawtext）；edge_tts 要装在你调用的 python 上（预检会报缺口，也可用 `EDGE_TTS_PYTHON` 指定）；只检本片用到的能力，用不到的不冒充检过，结果落盘 env-check.log。
+5. **交付前必须跑**：`bash verify.sh <mp4> <总时长> <尾卡起点|空串> <WxH> <tts|self>` —— **正式口径五参数**（旧四参调用仅限探查），输出 PASS/FAIL/SKIP，适用项全过才算完成；tts = TTS 交付音频硬闸全适用（实测 ≥250kbps/48kHz、音流≈总时长、RMS≤1dB），self = 自录无音轨、音频项自动 SKIP 并写明。**横竖正式交付五个参数都传**，确无尾卡第 3 参数传空串 `""`。外加第 13 步 qa/auto-check.md（逐帧/抽检口径跑全 + 工具/视觉验收.py 横竖双版退出码 0）与第 14 步 qa/think-check.md（逐镜视听知识复核，只对账不改结构）。
+6. **环境假设先自检（第 3 步前首跑、第 6 步按需复检）**：优先跑 `python3 工具/环境预检.py --mode tts|self --log env-check.log`（python≥3.8 / ffmpeg / ffprobe / Pillow / 字体 VP_FONT_FILE / 音频编码探测（aac_at 256k，无则原生 aac 320k 双声道）实测 ≥250kbps+48kHz / edge_tts，用不到 `--skip`）；中文字卡用 Pillow 出 PNG（本机 ffmpeg 无 drawtext）；`/usr/bin/python3` 才是装了 edge_tts 的解释器；只检本片用到的能力，用不到的不冒充检过，结果落盘 env-check.log。
 7. **返工按 §1.5 口径**：字幕超界只修受影响版；单句变更重算受影响镜头与双版对应点（重走 8→9→12）；结构级变更退第 4 步同步第 5 步（重走 9→12）；任何返工后重跑 verify 全参数 + 第 13/14 步。
 8. **独立执行**。由当前会话独立执行，默认串行。只使用本会话可用且获授权的工具，不向其他应用派工。缺少能力时说明影响，继续能做的步骤，未验证的结果不得标为通过。
 
@@ -23,18 +23,18 @@ description: 制作或修改视频、分镜、配音、封面及横竖版成片�
 | 步 | 阶段 | 名称 | 硬/软 | 核心产物 | 关键硬闸 |
 |---|---|---|---|---|---|
 | 1 | ①策划 | 内容事实核验与封面构思 | 硬 | fact-check.md | 论断 100% 有结论；封面构思 ≥2 方向；AI 幻觉自查 |
-| 2 | ①策划 | 交付定义 | 硬 | BRIEF.md | 受众继承+风格六选一+旁白 tts\|self+CTA 八项逐项确认，缺项就停 |
+| 2 | ①策划 | 交付定义 | 硬 | BRIEF.md（+风格规则记录.md） | 受众继承+风格六选一+已审核新增+旁白 tts\|self+CTA 八项逐项确认，缺项就停；增量风格先读完整包落盘风格规则记录.md，逐镜方案待分镜/时间轴后 |
 | 3 | ①策划 | 口播时长校准 **确认点①** | 硬 | voice-calibration.md | 样音实测；3.8 字/秒基准+停顿四档；用户确认后才进视觉 |
 | 4 | ②视觉 | 结构 | 硬 | structure.md | 剪辑思维六条硬闸；功能标签 ≤12 字只写结构功能 |
 | 5 | ②视觉 | 可视化语义分镜 | 硬 | storyboard.md | 语义六要素；横竖独立布局；估时秒数不定帧；画面可追溯功能标签 |
 | 6 | ②视觉 | 素材组件复用与按需预检 | 硬 | env-check.log | 无断连卡；组件复用清单；第 3 步前已首跑、本步按需复检；本片用到的能力不许 SKIP |
-| 7 | ③试片 | 双版试片 **确认点②** | 硬 | pilot.mp4 双版 | 覆盖开场/核心动画/密集画面三类；真实句长；用户确认；回写视觉规范.md |
-| 8 | ④制作 | 全片配音 | 硬 | project.json + 句缓存 + sentences.json/voice_track | 内容单先 plan（句ID+源哈希，补 meta/shots）；新片配音.py 离线只复用句缓存/本地逐句音频（联网合成需用户明确授权 --online）；音色锁定；句 hash 缓存改句不重录；复用确认段 |
+| 7 | ③试片 | 双版试片 **确认点②** | 硬 | pilot.mp4 双版（增量风格另交 plan.json + pilot 报告） | 覆盖开场/核心动画/密集画面三类；真实句长；用户确认；回写视觉规范.md；增量风格走演练链路 plan --rehearsal → render --pilot → 风格验收 --stage pilot |
+| 8 | ④制作 | 全片配音 | 硬 | project.json + 句缓存 + sentences.json/voice_track | 内容单先 plan（句ID+源哈希，有风格行则 `--style` 绑定并库校验，补 meta/shots）；新片配音.py 离线只复用句缓存/本地逐句音频（联网合成需用户明确授权 --online）；音色锁定；句 hash 缓存改句不重录；复用确认段 |
 | 9 | ④制作 | 真实时间轴精确分镜 | 硬 | timeline.json（源）+ generated/ 五件 | merge 回填实测（ID/文字不符拒绝写盘；tts=measured）；帧边界 round(t×fps) 左闭右开禁逐镜 ceil；单向生成到 generated/ 禁反向；check 0 错误 + 交付 --approved 原稿比对 |
 | 10 | ④制作 | 组件开发与场景 | 硬 | scene-*.tsx | 视觉规范闸先行；13 条场景硬闸（≤120 行/冒烟/终态帧/无旧段号…）；新组件登记 cache-manifest.md；帧区间只消费 generated/ |
 | 11 | ④制作 | 双版全片低清预览 **复杂片确认点③** | 软 | preview-low | 自检 0 红；复杂片（超过 8 分钟/证据卡片流/经历过结构返工）必须用户确认 |
-| 12 | ⑤渲染 | 高清渲染与尾卡封装 | 硬 | 成片双版 + 逐帧 boxes jsonl | 增量渲染.py（timeline+scene.py 双版增量）；CRF18+aac_at 256k/48k+bt709 三标签+faststart；尾卡 RMS≤1dB；无 BGM；verify 初验 |
-| 13 | ⑥验收 | 技术内容自动验收 | 硬 | qa/auto-check.md + qa/视觉验收-*.json | verify 五参数双版全 PASS；视觉验收.py 横竖退出码 0；逐帧项+抽检项按 §0.7 跑全 |
+| 12 | ⑤渲染 | 高清渲染与尾卡封装 | 硬 | 成片双版 + 逐帧 boxes jsonl | 增量渲染.py（timeline+scene.py 双版增量；增量风格改走 风格执行.py render）；CRF18+aac_at 256k/48k+bt709 三标签+faststart；尾卡 RMS≤1dB；无 BGM；verify 初验 |
+| 13 | ⑥验收 | 技术内容自动验收 | 硬 | qa/auto-check.md + qa/视觉验收-*.json | verify 五参数双版全 PASS；视觉验收.py 横竖退出码 0；逐帧项+抽检项按 §0.7 跑全；增量风格加 风格验收.py --stage final 退出码 0 |
 | 14 | ⑥验收 | 逐镜视听知识复核 | 硬 | qa/think-check.md | 视觉/听觉/知识三问逐镜全覆盖；知识问以 fact-check.md 为基准 |
 | 15 | ⑦发布 | 封面与元数据 | 软 | cover×2+metadata.md | 回看第 1 步构思；手动选帧非首帧；volumedetect 实测写音轨口径 |
 | 16 | ⑦发布 | 归档沉淀 | 软 | cache-manifest.md | product/ 齐全；工程源默认保留（删需用户确认）；缓存登记；经验回写 |
@@ -59,6 +59,14 @@ description: 制作或修改视频、分镜、配音、封面及横竖版成片�
 - 工程源默认保留在工程目录（删除前必须用户逐项确认）：structure.md、storyboard.md、scene-*.tsx、timeline.json、voice.script.md、BRIEF.md、fact-check.md、视觉规范.md、cache-manifest.md。
 - 所有中间产物统一落 `remake/<系列名>/`（含 env-check.log、project.json、generated/、试片、预览、缓存、QA 日志），交片后清空该子目录；工具自测落 `remake/_selftest/`。
 
+## 横向交接（内容单与风格）
+
+- **有已确认内容单就直接开工**：从第 1 步起按 7 阶段 16 步执行；不需要上游 Skill，也不要求先做选题。
+- **明确要求「从主题到成片」**：可沿用 `video-topic-planning` 的选题与内容单规范，在同一会话先出内容单再进产线，按依赖顺序衔接；不新增总控 Skill、不派工。
+- **只有一份内容单、没要求制作**：本产线不触发，也不得提前出片；制作用户明确要求做片/改片时才启动。
+- **风格已在 `styles/` 入库**：直接选、直接绑定（`styles` 列库 + `plan --style`），不触发采集与拆解。
+- **未入库且用户要建新风格**：才走 `video-style-analysis` 拆解入库；用户只是选已有风格时不触发。
+
 ## 绝对不要
 
 1. 不许跳步、合并第 4/5 步、先出片后补定义；确认点①②③缺一不可（③仅复杂片）。
@@ -66,9 +74,11 @@ description: 制作或修改视频、分镜、配音、封面及横竖版成片�
 3. 不许用原生 aac 导 192k 冒充达标；不许只打 `-colorspace bt709` 就当色彩三标签打全。
 4. 不许未告知用户就用 AI 生图 401 硬凑封面；不许凭印象写音轨口径（volumedetect 实测）。
 5. 不许把旧四参 verify.sh 当正式交付口径；不许把第 5 步估时秒数或逐镜 ceil 当渲染依据（帧边界只认第 9 步时间轴工具 round(t×fps) 左闭右开推导）。
-6. 不许工程内已有可复用组件还重复造轮（开工盘 cache-manifest.md 登记）；帧边界不许脱离 tools/时间轴.py 单源另写一套推导。
+6. 不许工程内已有可复用组件还重复造轮（开工盘 cache-manifest.md 登记）；帧边界不许脱离 工具/时间轴.py 单源另写一套推导。
 7. 成片按实际媒体参数验收，不凭导出设置判定通过。
 8. 不许没有产物就声称步骤完成；不许把中间产物留在 product/ 里交付。
 9. 不许越过确认点①②③直接推进；不许用户确认前换风格/换音色。
 10. 不许改口径只改一处——PIPELINE.md / 本速查 / Agents 条款 / HTML 必须同步，改流程先升版本号。
 11. 不许缺句时不经用户明确授权就 `--online` 联网传稿配音。
+12. 不许增量风格没读完整包就开工、拿 legacy 默认参数冒充完整新风格、逐镜组件全不命中时静默换卡；演练收据不许进正式交付（风格验收 --stage final 遇演练直接失败）。
+13. 不许内容单风格行已明确冲突、候选未拍板或落在库外时静默替换或自创库外风格；不许绕过 `时间轴.py styles` 自报风格清单，也不许把 `meta.style` 与 BRIEF 选定风格写成两个。

@@ -1,0 +1,319 @@
+{
+  "schema_version": "vsa-candidate-v0.3",
+  "slug": "填写小写英文与连字符的短标识",
+  "style_name": "填写风格中文名",
+  "created": "YYYY-MM-DD",
+  "version": "v0.1",
+  "reviewer": "填写人工审核人",
+  "review_status": "draft",
+  "approved": false,
+  "technical_acceptance": false,
+  "manual_review_note": "填写人工语义审核记录；语义评分由人工负责，CLI 不代填",
+  "implementation": {
+    "layout": {
+      "cardRadius": 24,
+      "cardPadding": 32,
+      "cardGap": 16,
+      "evidence_ref": "填写证据ID（须命中 12 维 evidence_id 或特征 ID，如 06_构图的 E00x）"
+    },
+    "typography": {
+      "titleSize": 72,
+      "bodySize": 32,
+      "evidence_ref": "填写证据ID（如 05_视觉的 E00x）"
+    },
+    "animation": {
+      "enterDuration": 0.4,
+      "exitDuration": 0.3,
+      "staggerDelay": 0.1,
+      "easing": "easeOutCubic",
+      "evidence_ref": "填写证据ID（如 07_动画的 E00x）"
+    },
+    "camera": {
+      "zoomScale": 1.05,
+      "zoomDuration": 0.6,
+      "evidence_ref": "填写证据ID（如 04_镜头的 E00x）"
+    },
+    "rhythm": {
+      "minShotDuration": 1.2,
+      "maxShotDuration": 6.0,
+      "informationInterval": 4.0,
+      "evidence_ref": "填写证据ID（如 08_剪辑的 E00x）"
+    },
+    "bindings": {
+      "填写语义标签": "填写候选 component_cards 中的组件卡名"
+    }
+  },
+  "source_samples": [
+    "样本一相对本候选文件的路径",
+    "样本二相对本候选文件的路径"
+  ],
+  "rounds": {
+    "R1_整片": "整片定位、主张、片形、时长、结构、气质",
+    "R2_分段": [
+      "段落一功能与证据",
+      "段落二功能与证据"
+    ],
+    "R3_逐秒": {
+      "secondtable_ref": "逐秒表相对路径",
+      "cut_count": 0,
+      "info_event_count": 0
+    },
+    "R4_关键帧": {
+      "keyframes_ref": "关键帧表相对路径"
+    },
+    "R5_跨片归纳": "跨片稳定、条件、偶然的结论与证据"
+  },
+  "dimensions": {
+    "01_定位": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "02_叙事": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "03_文案": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "04_镜头": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "05_视觉": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "06_构图": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "07_动画": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "08_剪辑": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "09_字幕": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "10_素材": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "11_声音": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    },
+    "12_视听协同": {
+      "classification": "实测",
+      "evidence_id": "填写证据ID",
+      "timecode": "填写时码",
+      "value": "填写该维度结论"
+    }
+  },
+  "features": [
+    {
+      "id": "F01",
+      "description": "稳定特征描述",
+      "scope": "稳定",
+      "classification": "实测",
+      "evidence_id": "证据ID",
+      "timecode": "时码"
+    },
+    {
+      "id": "F02",
+      "description": "条件特征描述",
+      "scope": "条件",
+      "classification": "推断",
+      "evidence_id": "证据ID",
+      "timecode": "时码"
+    },
+    {
+      "id": "F03",
+      "description": "偶然特征描述",
+      "scope": "偶然",
+      "classification": "实测",
+      "evidence_id": "证据ID",
+      "timecode": "时码"
+    }
+  ],
+  "tokens": {
+    "page": "#000000",
+    "surface": "#111111",
+    "field": "#1A1A1A",
+    "text": "#FFFFFF",
+    "muted": "#888888",
+    "accent": "#FF3B30",
+    "border": "#333333"
+  },
+  "fonts": "填写字体族与字号层级，如 SANS 主标题/正文、MONO 数字",
+  "component_cards": [
+    "填写复用的现有组件卡名"
+  ],
+  "animation_specs": [
+    {
+      "component": "组件卡名",
+      "trigger": "触发时机",
+      "duration": "时长",
+      "easing": "缓动",
+      "enter": "入场",
+      "exit": "出场"
+    }
+  ],
+  "rules": [
+    {
+      "name": "定位",
+      "rule": "受众与主张",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "叙事",
+      "rule": "段落推进",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "文案",
+      "rule": "句式与字数",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "视觉",
+      "rule": "色彩与字体系统",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "布局",
+      "rule": "安全区与栅格",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "镜头",
+      "rule": "景别与切镜",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "动画",
+      "rule": "时长与缓动",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "素材",
+      "rule": "来源与统一",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "字幕",
+      "rule": "断句与安全区",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "声音",
+      "rule": "旁白与音效口径",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "节奏",
+      "rule": "信息密度曲线",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "组件",
+      "rule": "复用与禁造API",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "示例正误",
+      "rule": "正反例判据",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    },
+    {
+      "name": "验收",
+      "rule": "硬错误与未验证判定",
+      "applies_when": "适用条件",
+      "forbids": "禁项",
+      "horizontal": "横版布局",
+      "vertical": "竖版布局"
+    }
+  ],
+  "anti_examples_checked": false,
+  "pilot_horizontal": "横版试片相对路径",
+  "pilot_vertical": "竖版试片相对路径",
+  "private_evidence_root": "私有证据目录相对路径（不入库）",
+  "score": {
+    "视觉辨识": 0,
+    "色字": 0,
+    "构图": 0,
+    "动画": 0,
+    "剪辑": 0,
+    "视听": 0,
+    "素材": 0,
+    "声音": 0,
+    "横竖": 0
+  },
+  "notes": ""
+}
