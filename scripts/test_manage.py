@@ -49,6 +49,9 @@ def make_repo(base):
            '---\nname: %s\ndescription: selftest\n---\n' % skill)
         for rel in EXTRA_FILES[skill]:
             wf(os.path.join(repo, skill, rel))
+    for slug in ('a-black-boldcut', 'b-cream-cards', 'grid-black-ai', 'yeli-ink-paper',
+                 'yeli-ink-dark', 'evidence-card-flow', 'evidence-card-flow-spec'):
+        wf(os.path.join(repo, 'video-pipeline/styles', slug + '.md'))
     wf(os.path.join(repo, '四个视频Skill使用指南.md'), 'guide\n')
     return repo
 
@@ -149,6 +152,26 @@ def s_deps(base):
     bak = os.path.join(base, 'bak')
     rc, out = run(repo, ['--home', home, 'install', '--backup', bak])
     note('依赖缺失时 install 拒绝且不建备份', rc == 2 and not links(home) and not os.path.exists(bak), out)
+
+
+def s_styles(base):
+    repo = make_repo(base)
+    home = make_home(base)
+    styles = os.path.join(repo, 'video-pipeline/styles')
+    doc = os.path.join(styles, 'yeli-ink-paper.md')
+    wf(os.path.join(base, 'private.png'))
+    os.symlink(os.path.join(base, 'private.png'), os.path.join(styles, 'link.png'))
+    for ref in ('builtin/paper.svg', '参见 second-by-second/说明.md', '![图](link.png)',
+                '![图](../../../private.png)', '见 `/Users/demo/图.jpg`'):
+        wf(doc, ref)
+        rc, out = run(repo, ['--home', home, 'plan'])
+        note('拒绝风格外部或缺失引用 ' + ref, rc == 2 and 'yeli-ink-paper.md' in out, out)
+    wf(doc, '[规范](evidence-card-flow-spec.md#demo)')
+    rc, out = run(repo, ['--home', home, 'plan'])
+    note('包内风格链接通过', rc == 0, out)
+    os.unlink(os.path.join(styles, 'grid-black-ai.md'))
+    rc, out = run(repo, ['--home', home, 'plan'])
+    note('拒绝缺失内置风格', rc == 2 and 'grid-black-ai.md' in out, out)
 
 
 def s_write(base):
@@ -303,7 +326,7 @@ def main():
     root = os.path.abspath(args.root) if args.root else tempfile.mkdtemp(prefix='manage-selftest-')
     os.makedirs(root, exist_ok=True)
     print('测试根：' + root)
-    for name, func in (('core', s_core), ('deps', s_deps), ('write', s_write),
+    for name, func in (('core', s_core), ('deps', s_deps), ('styles', s_styles), ('write', s_write),
                        ('restore-guards', s_restore_guards), ('legacy', s_legacy),
                        ('legacy-unknown', s_legacy_unknown), ('rollback', s_rollback)):
         sub = tempfile.mkdtemp(prefix=name + '-', dir=root)

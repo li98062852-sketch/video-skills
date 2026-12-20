@@ -1,6 +1,7 @@
 # 纸墨（yeli-ink-paper）
 
-> 定稿 2026-12-11（色板回填自该风格首次成片的 theme.json）。slug 固定为 `yeli-ink-paper`，旧英文文件名 `ink-paper.md` 仅作迁移别名。
+> v1.1 · 2026-12-20 · 纸纹可直接绘制，无需纹理文件。
+> 定稿 2026-12-11（色板回填自该风格首次成片，已内置）。slug 固定为 `yeli-ink-paper`，旧名称 `ink-paper` 仅作迁移别名。
 
 ## 定位
 
@@ -35,7 +36,7 @@ export const MONO = '"JetBrains Mono", monospace'
 
 ## 材质与纹理
 
-- 纸面网格底：page 色底 + 低对比网格线（border 色，opacity ≤ 0.15），可叠 builtin/paper.svg、builtin/grain.svg 纸纹。
+- 纸面网格底：page 色底 + 低对比网格线（border 色，opacity ≤ 0.15），可选纸纹用固定随机种子在画布上均匀散布单像素墨点（覆盖约 3%，text 色，不透明度 0.04），整镜复用同一纹理避免闪烁。
 - 卡片：surface 白卡 + border 描边 + 软阴影，不做玻璃拟态。
 - 强调：金色仅用于数字、下划线、印章元素（STAMP 语义）。
 

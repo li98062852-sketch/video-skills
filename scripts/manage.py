@@ -17,6 +17,8 @@ import argparse
 import json
 import os
 import random
+import re
+from pathlib import Path
 import shutil
 import sys
 import time
@@ -151,6 +153,33 @@ def build_specs(root, home, extras, legacy):
     return specs
 
 
+BUILTINS = ('a-black-boldcut', 'b-cream-cards', 'grid-black-ai', 'yeli-ink-paper',
+            'yeli-ink-dark', 'evidence-card-flow', 'evidence-card-flow-spec')
+# 同时检查正文与行内代码里的文件名。
+FILE_REF = re.compile(r'(?:[~\w.-]+/|/)*[\w.-]+\.(?:md|py|svg|png|jpe?g|webp|mp4|wav|csv|json|html)\b', re.I)
+
+
+def style_issues(base):
+    styles = Path(base) / 'styles'
+    if not styles.is_dir():
+        styles = Path(base) / '风格'
+    for slug in BUILTINS:
+        doc = styles / (slug + '.md')
+        if not within(doc, base) or not doc.is_file():
+            yield '缺依赖或越界：' + str(doc)
+            continue
+        for n, line in enumerate(doc.read_text(encoding='utf-8').splitlines(), 1):
+            refs = re.findall(r'\]\(([^)]+)\)', line)
+            refs += FILE_REF.findall(re.sub(r'\]\([^)]+\)', ']', line))
+            for ref in set(refs):
+                ref = ref.split('#')[0]
+                if not ref:
+                    continue
+                target = styles / ref
+                if os.path.isabs(ref) or not within(target, base) or not target.is_file():
+                    yield f'{doc.name}:{n} 风格引用缺失或越界：{ref}'
+
+
 def repo_issues(root):
     issues = []
     for skill in SKILLS:
@@ -166,6 +195,7 @@ def repo_issues(root):
             alts = (rel,) if isinstance(rel, str) else rel
             if not any(os.path.exists(os.path.join(base, a)) for a in alts):
                 issues.append(skill + ' 缺依赖：' + label + '（' + ' 或 '.join(alts) + '）')
+    issues.extend(style_issues(os.path.join(root, "video-pipeline")))
     return issues
 
 

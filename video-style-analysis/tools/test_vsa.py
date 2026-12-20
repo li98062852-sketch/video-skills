@@ -141,6 +141,15 @@ class VsaV03Test(unittest.TestCase):
         with open(st, encoding="utf-8") as fh:
             self.assertIn("切镜点", fh.read())
 
+    def test_reject_external_reference_before_registration(self):
+        c = base_candidate()
+        c["manual_review_note"] = "审核通过，详见 second-by-second/说明.md"
+        rc, _, err = run("register", self.write_candidate(c), "--styles", self.styles(),
+                         "--approve", "--reviewer", "人工审核员")
+        self.assertEqual(rc, 2, err)
+        self.assertIn("外部引用", err)
+        self.assertFalse(os.path.exists(self.styles()))
+
     def test_04_full_valid_register_then_theme_load(self):
         c = base_candidate()
         p = self.write_candidate(c)
@@ -161,6 +170,9 @@ class VsaV03Test(unittest.TestCase):
         with open(os.path.join(st, "test-style", "规范完整.md"), encoding="utf-8") as fh:
             full = fh.read()
         self.assertIn("执行规范（14 项", full)
+        self.assertNotIn("evidence/secondtable.md", full)
+        self.assertNotIn("evidence/keyframes.md", full)
+        self.assertIn("cut_count: 2", full)
         self.assertIn("视觉辨识", full)
         self.assertIn("字体", full)
         self.assertNotIn("{component}", full)

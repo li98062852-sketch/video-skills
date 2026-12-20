@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="title">
+  <title id="title">虚构演示：先标来源再显示时长，旧值划掉后新值用紫色强调</title>
+  <rect width="960" height="300" fill="#1B1C21"/>
+  <rect x="488" width="472" height="300" fill="#FFFCFF"/>
+  <g font-family="sans-serif" font-weight="bold">
+    <rect x="48" y="42" width="165" height="36" rx="18" fill="white"/>
+    <text x="67" y="66" font-size="17" fill="#141414">演示记录 · 第 1 轮</text>
+    <text x="48" y="183" font-size="88" fill="white">48<tspan font-size="30"> 分钟</tspan></text>
+    <path d="M48 210H420" stroke="white"/>
+    <text x="48" y="245" fill="white" font-size="16">模拟任务耗时 · 2026 年 1 月</text>
+    <text x="536" y="68" font-size="19" fill="#141414">同一任务 · 两轮用时对比</text>
+    <text x="536" y="175" font-size="65" fill="#141414">48</text>
+    <path d="M531 160l90 -16" stroke="#EB5757" stroke-width="6"/>
+    <path d="M655 153h52m-14 -14 14 14 -14 14" stroke="#141414" fill="none" stroke-width="4"/>
+    <text x="740" y="175" font-size="65" fill="#7844E2">12<tspan font-size="23"> 分钟</tspan></text>
+    <text x="536" y="245" fill="#141414" font-size="16">示意数据 · example.org</text>
+  </g>
+</svg>

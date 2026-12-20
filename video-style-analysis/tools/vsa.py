@@ -843,7 +843,10 @@ def build_docs(c, reviewer, total, band, version):
         if isinstance(v, list):
             text = "；".join(str(x) for x in v)
         elif isinstance(v, dict):
-            text = "\n".join("- %s: %s" % (kk, vv) for kk, vv in v.items())
+            text = "\n".join("- %s: %s" % (kk, vv) for kk, vv in v.items()
+                             if kk not in ("secondtable_ref", "keyframes_ref"))
+            if not text:
+                text = "原始记录仅存于候选档案，执行时按下方证据编号和规则复核。"
         else:
             text = str(v)
         rlines.append("### %s\n\n%s\n" % (k, text))
@@ -884,7 +887,7 @@ def build_docs(c, reviewer, total, band, version):
 %s
 
 ## 色板
-theme.json 七色扁平键；制作端动态读取，不改 theme.py。
+theme.json 七色扁平键，制作端动态读取。
 
 ## 字体
 %s
@@ -935,7 +938,16 @@ theme.json 七色扁平键；制作端动态读取，不改 theme.py。
     for doc in (brief, full, animdoc):
         if STRICT_PLACEHOLDER_RE.search(doc):
             raise ValueError("生成文档残留占位符，拒绝写入")
-    return brief, full, animdoc
+    impl = is_impl_candidate(c)
+    style = build_style_json(c, version) if impl else None
+    impl_doc = build_impl_doc(c, version) if impl else ""
+    # 只检查实际交付的内容，候选档案本身必须有样本路径。
+    exported = "\n".join((brief, full, animdoc, impl_doc, json.dumps(style, ensure_ascii=False)))
+    if re.search(r"file://|/Users/|/home/|~/|\.\./|(?<!\w)[a-z]:[\\/]"
+                 r"|[\w.-]+/[\w./-]+\.(?:md|py|svg|png|jpe?g|mp4|json|wav|csv)\b"
+                 r"|!?\[[^\]]*\]\((?!#|https?://)[^)]+\)", exported, re.I):
+        raise ValueError("风格含外部引用，请将规则和示例写入规范，私有证据留在候选档案中")
+    return brief, full, animdoc, style, impl_doc
 
 
 def cmd_register(a):
@@ -975,7 +987,7 @@ def cmd_register(a):
         print("REGISTER_BLOCKED:\n  - " + "\n  - ".join(errors), file=sys.stderr)
         return 2
     try:
-        brief, full, animdoc = build_docs(c, reviewer, total, band, version)
+        brief, full, animdoc, style, impl_doc = build_docs(c, reviewer, total, band, version)
     except ValueError as e:
         print("REGISTER_BLOCKED: " + str(e), file=sys.stderr)
         return 2
@@ -986,10 +998,10 @@ def cmd_register(a):
     write_text(os.path.join(target, "组件动效清单.md"), animdoc)
     # 统一实现参数（v0.3 + implementation）：扩展输出 style.json 与 技术实现规范.md；
     # 旧候选（v0.2 / 未声明）不生成，保持五文件协议与 v0.3 收据不变。
-    impl_mode = is_impl_candidate(c)
+    impl_mode = style is not None
     if impl_mode:
-        write_json(os.path.join(target, "style.json"), build_style_json(c, version))
-        write_text(os.path.join(target, "技术实现规范.md"), build_impl_doc(c, version))
+        write_json(os.path.join(target, "style.json"), style)
+        write_text(os.path.join(target, "技术实现规范.md"), impl_doc)
     # 收据：只含脱敏摘要，不含任何本机绝对路径/样本路径/私有目录
     receipt = {"schema": "vsa-receipt-v0.4" if impl_mode else "vsa-receipt-v0.3",
                "slug": slug, "style_name": c["style_name"],
@@ -1163,7 +1175,7 @@ def cmd_preview(a):
     if is_placeholder(reviewer):
         reviewer = "预演（未经用户审核）"
     try:
-        brief, full, animdoc = build_docs(c, reviewer, total, band, version)
+        brief, full, animdoc, style, impl_doc = build_docs(c, reviewer, total, band, version)
     except ValueError as e:
         print("PREVIEW_BLOCKED: " + str(e), file=sys.stderr)
         return 2
@@ -1177,8 +1189,8 @@ def cmd_preview(a):
         write_text(os.path.join(stage, "规范简版.md"), brief)
         write_text(os.path.join(stage, "规范完整.md"), full)
         write_text(os.path.join(stage, "组件动效清单.md"), animdoc)
-        write_json(os.path.join(stage, "style.json"), build_style_json(c, version))
-        write_text(os.path.join(stage, "技术实现规范.md"), build_impl_doc(c, version))
+        write_json(os.path.join(stage, "style.json"), style)
+        write_text(os.path.join(stage, "技术实现规范.md"), impl_doc)
         write_json(os.path.join(stage, "_preview.json"), {
             "schema": "vsa-preview-v0.5", "slug": slug, "version": version,
             "date": date.today().isoformat(), "approved": False,

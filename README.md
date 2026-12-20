@@ -5,7 +5,7 @@
 | 技能目录 | 作用 | 交付物 | 脚本依赖 |
 | --- | --- | --- | --- |
 | `creator-top10-download` | 按平台热度取某博主 Top 10 并下载样本 | 私有 `样本清单.json` + 本地样本 | yt-dlp、ffmpeg |
-| `video-style-analysis` | 从成片拆解视觉风格、跨片归纳、审核后登记入库 | 拆解报告、风格候选、入库收据 | python3 |
+| `video-style-analysis` | 从成片拆解视觉风格、跨片归纳、审核后登记入库 | 拆解报告、风格候选、入库收据 | Python 3.8+、ffmpeg、ffprobe，内容字卡试片另需 Pillow |
 | `video-topic-planning` | 给主题出候选、起草八模块内容单并审核 | 确认稿内容单 | 无 |
 | `video-pipeline` | 策划 → 试片 → 制作 → 验收 → 归档的 7 阶段 16 步产线 | 横竖双版成片与配套产物 | python3 ≥ 3.8、Pillow、ffmpeg、bash |
 
