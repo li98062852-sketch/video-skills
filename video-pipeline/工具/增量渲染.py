@@ -319,7 +319,7 @@ def cmd_run(args):
         tmp = tmp_base / ("work-" + uuid.uuid4().hex[:8])
         tmp.mkdir()
     else:  # 缺省临时目录整体归本工具，用后清理
-        tmp = HERE.parent.parent / "remake" / "_selftest" / ("tmp-incr-" + uuid.uuid4().hex[:8])
+        tmp = out.parent / ("tmp-incr-" + uuid.uuid4().hex[:8])
         tmp.mkdir(parents=True)
 
     shots = list(zip(ctx["shots"], ctx["frames"]))

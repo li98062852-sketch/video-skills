@@ -22,7 +22,7 @@
 字体：经 组件库/comp_lib/fonts.py 解析（VP_FONT_FILE 优先、按平台探测中文字体；其内容变化入缓存指纹）。
 场景被复制到其他目录找不到组件库时，回退 VP_FONT_FILE 或常见系统中文字体（同 fonts.py 口径）。
 指纹约定：IMPORTS / deps() 声明的文件内容变化、本模块源码变化即失效缓存。
-运行环境：/usr/bin/python3（自带 Pillow）。
+运行环境：已安装 Pillow 的 Python 3。
 """
 import os, sys
 from pathlib import Path

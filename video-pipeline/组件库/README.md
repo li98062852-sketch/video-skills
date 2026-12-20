@@ -6,9 +6,9 @@ subtitle 字幕（同句固定）/ title_card 标题章节 / keyword_highlight �
 compare_card 对比卡片 / zoom_pan 局部推拉**。
 外部数据驱动、主题色外部注入、progress 进度驱动，横竖独立布局，支持 1080P 与原生 4K。
 
-- 运行环境：`/usr/bin/python3`（本机 Pillow 11.3.0），无网络、无额外依赖。
+- 运行环境：`python3`（需安装 Pillow），无网络、无额外依赖。
 - 坐标体系：布局与字号一律写 1080P 逻辑像素，4K 由 scale=2 等比放大（无中间档位）。
-- 安全区：横屏 左4.7/上17.6/右4.7/下11.1%，竖屏 左5.5/上14/右17.9/下22.8%（Agents.md 实测值）；
+- 安全区：横屏 左4.7/上17.6/右4.7/下11.1%，竖屏 左5.5/上14/右17.9/下22.8%（PIPELINE.md §0.5）；
   1080P 字幕底边竖 y≤1482、横 y≤959，4K 等比。所有绘制 bbox 可经 `ctx.bounds` 取出自测。
 - 字体跨平台：环境变量 `VP_FONT_FILE` 指定字体文件优先；未设置时按 macOS / Windows / Linux
   常见中文字体路径自动探测（`comp_lib/fonts.py`）；全部缺失报 `FontNotFoundError`。
@@ -67,7 +67,7 @@ render_frame("data_flow", data, theme=Theme(name="自定义", tokens={...}))
 
 ```bash
 cd 组件库
-/usr/bin/python3 -m comp_lib.render \
+python3 -m comp_lib.render \
   --component doc_split --data examples/data/doc_split.json \
   --theme grid-black-ai --aspect v --resolution 4k --frames 0.3,0.9
 ```
@@ -156,17 +156,17 @@ sha256 全局去重（跨根同内容只登记首次出现的一份）；重复�
 
 ```bash
 # 生成/增量更新索引（索引默认写到第一个根下的 素材索引.json，--index 可另指定；可一次给多个根）
-/usr/bin/python3 -B "工具/素材索引.py" build <根目录1> [<根目录2> ...]
+python3 -B "工具/素材索引.py" build <根目录1> [<根目录2> ...]
 # 可选：用 JSON 覆盖条目的用途/来源：--meta 用途.json，格式 {"相对路径": {"purpose": "...", "source": "..."}}
 
 # 按关键词查找（匹配 名称/相对路径/用途/来源/根路径，不区分大小写，跨根合并；--kind 可过滤类型）
-/usr/bin/python3 "工具/素材索引.py" search 关键词 [--index <索引.json>] [--kind 组件]
+python3 "工具/素材索引.py" search 关键词 [--index <索引.json>] [--kind 组件]
 
 # 列出全部登记
-/usr/bin/python3 "工具/素材索引.py" list [--index <索引.json>]
+python3 "工具/素材索引.py" list [--index <索引.json>]
 
 # 独立自测（增删改查/去重/跳过隐藏与缓存，临时目录自建自清）
-/usr/bin/python3 "工具/test_素材索引.py"
+python3 "工具/test_素材索引.py"
 ```
 
 组件识别：扫描范围内路径含 `comp_lib/components` 的 `.py` 登记为「组件」，用途取模块 docstring 首行。
@@ -175,14 +175,14 @@ sha256 全局去重（跨根同内容只登记首次出现的一份）；重复�
 
 ```bash
 cd 组件库
-/usr/bin/python3 -B tests/selftest.py     # 8 组件：① 安全区（8 组件 × 横竖 × 1080P/4K 全 bbox 越界检查）
+python3 -B tests/selftest.py     # 8 组件：① 安全区（8 组件 × 横竖 × 1080P/4K 全 bbox 越界检查）
                                           # ② 动画变化（t=0.25 vs t=0.75 变化像素占比）
                                           # ③ 缓存复用（同键命中 + 内容/主题/画幅/版本/字体变化失效）
                                           # ④ 字体解析（VP_FONT_FILE 优先级 / 无候选报错 / 字体入缓存键）
                                           # ⑤ 字幕静态一致（同句不同帧像素 diff=0 / index 句选择 / 字号上限）
-/usr/bin/python3 preview/make_preview.py      # 预览/双版三组件对照.png（横竖两行 × 三组件，t=0.85）
-/usr/bin/python3 preview/make_preview_new.py  # 预览/新增五组件对照.png（横竖两行 × 五组件，t=0.85）
-/usr/bin/python3 examples/example_doc_split.py       # 三个最小示例
+python3 preview/make_preview.py      # 预览/双版三组件对照.png（横竖两行 × 三组件，t=0.85）
+python3 preview/make_preview_new.py  # 预览/新增五组件对照.png（横竖两行 × 五组件，t=0.85）
+python3 examples/example_doc_split.py       # 三个最小示例
 ```
 
 自测关键帧运行时生成于 `tmp/keyframes/`（8 组件 × 横竖 × t=0.85，1080P）；正式保留物仅 `预览/` 两张对照图，其余缓存可随时清理重生成。

@@ -17,7 +17,6 @@
 # 退出码：适用项全过=0；任何 FAIL=1；SKIP 不计失败。
 # 本脚本不读取、不输出任何凭证；试测临时文件只写 --tmp-dir（默认 remake/_selftest/envcheck-tmp-<pid>，结束即删）。
 import sys, os, re, shutil, subprocess, uuid
-from pathlib import Path
 
 RESULTS = []
 
@@ -118,7 +117,7 @@ def main():
         print('--mode 只能是 tts 或 self: %s' % mode, file=sys.stderr)
         sys.exit(2)
     # tmp-dir 只在其下新建唯一子目录（pid+uuid），绝不覆盖同名原有文件
-    base = tmpdir or os.path.join(str(Path(__file__).resolve().parent.parent.parent), 'remake', '_selftest', 'envcheck-tmp')
+    base = tmpdir or (os.path.dirname(os.path.abspath(log)) if log else os.getcwd())
     os.makedirs(base, exist_ok=True)
     tmpdir = os.path.join(base, 'envcheck-%d-%s' % (os.getpid(), uuid.uuid4().hex[:6]))
     os.makedirs(tmpdir)

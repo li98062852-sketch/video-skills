@@ -43,7 +43,7 @@
 - 新增风格以独立目录 `styles/<slug>/` 入库，五件套：`theme.json`（扁平七色串 page/surface/field/text/muted/accent/border，值为 #RRGGBB）、`规范简版.md`、`规范完整.md`、`组件动效清单.md`、`_registration.json`（审核收据：approved 严格 true、slug 与目录名一致、style_name、version、score 为 90–100 数字）。
 - 收据缺失或未批准、演练收据（rehearsal 为真）、文件不完整或规范文件为空、坏数据（含 JSON 顶层 null）、与内置六套同名、软链目录一律**不加载**，且不影响其余风格；只做 JSON/文本读取与存在性检查，**不执行任何外部代码**。
 - 加载入口（制作端）：`组件库/comp_lib/theme.py` 的 `list_styles()` 返回可加载全集（内置六套+通过校验的增量），`Theme(name="<slug>")` 与 `render_frame(..., theme="<slug>")` 按名读取并按七色渲染。
-- 增量风格同样受上方规则 1–3 与六套共同底线约束；登记来源与审核流程见 `../video-style-analysis/`。
+- 增量风格同样受上方规则 1–3 与六套共同底线约束；已有风格直接使用。新增风格可选用独立的 video-style-analysis 生成，制作端按本节协议验收。
 - **style.json（v5 · 可选机器接口）**：增量风格目录可含 `style.json`，顶层 `schema: video-style/1` + `slug`（与目录名一致）+ `version`，参数组 `layout`（cardRadius/cardPadding/cardGap）、`typography`（titleSize/bodySize）、`animation`（enterDuration/exitDuration/staggerDelay/easing，easing 白名单 linear/easeOutCubic/easeInOutCubic）、`camera`（zoomScale 1–1.3/zoomDuration）、`rhythm`（minShotDuration/maxShotDuration/informationInterval）、可选 `bindings`（非空字符串→组件卡名映射，允许空对象）；时长秒、字号与布局为 1080p 逻辑 px；键集合精确匹配，缺/多必拦。制作端按 bindings 逐镜匹配组件卡（显式 component → bindings 最长命中 → keywords，全不命中报错）。
 - **examples/（参考示例目录）**：`styles/<slug>/examples/manifest.json`（schema=style-references/1）登记 8 项参考：`items: [{side: landscape|portrait, role: opening|key|end|motion, file}]`，file 为相对 examples 目录的文件名；`风格验收.py` 按它对照成片，缺文件时报告给出补齐建议。
 - **legacy 兼容**：无 style.json 的目录（内置六套与旧五件包）参数不生效，执行时以缺口表写明，**不许静默以默认参数假装完整新风格**。

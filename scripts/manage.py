@@ -7,7 +7,6 @@
 默认注册 <home>/.codex/skills、<home>/.workbuddy/skills、<home>/.dsh/skills，
 每个目录下建 4 条指向仓库同名目录的绝对符号链接；--extra 可再注册一个同目标镜像；
 --legacy-root 显式开启旧路径兼容（默认不碰）：skills/ 前三个技能、视频制作全流程、
-视频风格拆解与入库全流程 内仅 SKILL.md/tools/templates/examples/同名 md 五项、
 四个视频Skill使用指南.md -> 仓库根同名文件。
 
 退出码：0 成功或无事可做；1 check 失败或 restore 有跳过；2 拒绝；3 install 失败已回滚。
@@ -32,23 +31,23 @@ LEGACY_SKILL_DIRS = (
     ('视频制作全流程', 'video-pipeline'),
 )
 LEGACY_GUIDE = '四个视频Skill使用指南.md'
-LEGACY_PARTIAL_DIR = '视频风格拆解与入库全流程'
-LEGACY_PARTIAL_ITEMS = (
-    ('SKILL.md', 'file', ()),
-    ('tools', 'dir', ('vsa.py',)),
-    ('templates', 'dir', ('候选骨架.json',)),
-    ('examples', 'dir', ('示例候选.md',)),
-    ('视频风格拆解与入库全流程.md', 'file', ()),
-)
 LEGACY_PIPELINE_MARKERS = ('PIPELINE.md', '工具', '组件库', 'styles')
 DEPENDENCIES = {
     'creator-top10-download': (
+        ('配套文件', 'scripts/check_env.py'),
+        ('配套文件', 'scripts/record_lesson.py'),
+        ('配套文件', 'references/lessons-learned.md'),
         ('技能声明', 'SKILL.md'),
         ('热榜脚本', 'scripts/bili_top10.py'),
         ('下载脚本', 'scripts/download_list.py'),
         ('抖音说明', 'references/douyin.md'),
     ),
     'video-style-analysis': (
+        ('配套文件', '视频风格拆解与入库全流程.md'),
+        ('配套文件', 'templates/规范简版.md'),
+        ('配套文件', 'templates/theme.json'),
+        ('配套文件', 'templates/评分表模板.md'),
+        ('配套文件', 'templates/逐秒表模板.md'),
         ('技能声明', 'SKILL.md'),
         ('拆解工具', 'tools/vsa.py'),
         ('规范模板', 'templates/规范完整.md'),
@@ -60,6 +59,19 @@ DEPENDENCIES = {
         ('内容单模板', 'assets/标准内容单模板.md'),
     ),
     'video-pipeline': (
+        ('配套文件', 'verify.sh'),
+        ('配套文件', '分段制作规范.md'),
+        ('配套文件', '视觉规范模板.md'),
+        ('配套文件', '配音与预检.md'),
+        ('配套文件', '工具/增量渲染.py'),
+        ('配套文件', '工具/素材索引.py'),
+        ('配套文件', '工具/风格执行.py'),
+        ('配套文件', '工具/风格场景.py'),
+        ('配套文件', '工具/风格验收.py'),
+        ('配套文件', '组件库/comp_lib/theme.py'),
+        ('配套文件', '组件库/comp_lib/fonts.py'),
+        ('配套文件', 'styles/README.md'),
+        ('配套文件', '工具/教学示例.json'),
         ('技能声明', 'SKILL.md'),
         ('流程文件', 'PIPELINE.md'),
         ('时间轴工具', ('tools/时间轴.py', '工具/时间轴.py')),
@@ -144,12 +156,6 @@ def build_specs(root, home, extras, legacy):
             'site': os.path.join(legacy, LEGACY_GUIDE), 'target': os.path.join(root, LEGACY_GUIDE),
             'kind': 'file', 'skill': None, 'strict': False, 'markers': (),
         })
-        for item, kind, markers in LEGACY_PARTIAL_ITEMS:
-            specs.append({
-                'site': os.path.join(legacy, LEGACY_PARTIAL_DIR, item),
-                'target': os.path.join(root, 'video-style-analysis', item),
-                'kind': kind, 'skill': None, 'strict': False, 'markers': markers,
-            })
     return specs
 
 
@@ -184,9 +190,12 @@ def repo_issues(root):
     issues = []
     for skill in SKILLS:
         base = os.path.join(root, skill)
-        if not os.path.isdir(base):
-            issues.append('仓库缺技能目录：' + base)
+        if not os.path.isdir(base) or os.path.islink(base):
+            issues.append('仓库缺技能目录或目录为外链：' + base)
             continue
+        for path in Path(base).rglob('*'):
+            if path.is_symlink() and (not within(path, base) or not path.exists()):
+                issues.append('技能链接越界或失效：' + str(path))
         name = read_skill_name(os.path.join(base, 'SKILL.md'))
         if name != skill:
             issues.append(base + ' 的 SKILL.md name=' + str(name) + '，与目录名不一致')
@@ -367,7 +376,7 @@ def do_install(root, home, extras, legacy, specs, backup_arg):
         print('[REFUSE] 无法新建备份目录：' + str(exc))
         return EXIT_REFUSE
     manifest = {
-        'version': 2,
+        'version': 3,
         'created_at': time.strftime('%Y-%m-%d %H:%M:%S'),
         'repo_root': root,
         'config': {'home': home, 'extra': list(extras), 'legacy_root': legacy},
@@ -588,6 +597,12 @@ def do_restore(root, home, extras, legacy, specs, backup_arg):
         print('[REFUSE] manifest 无法读取：' + str(exc))
         return EXIT_REFUSE
     allowed = dict((os.path.abspath(s['site']), s['target']) for s in specs)
+    # 仅显式还原旧备份时识别历史记录。安装与检查不再管理旧拆解目录。
+    if legacy and isinstance(manifest, dict) and manifest.get('version') == 2:
+        old = os.path.join(legacy, '视频风格拆解与入库全流程')
+        if within(old, legacy) and not os.path.islink(old):
+            for item in ('SKILL.md', 'tools', 'templates', 'examples', '视频风格拆解与入库全流程.md'):
+                allowed[os.path.join(old, item)] = os.path.join(root, 'video-style-analysis', item)
     issues = restore_manifest_issues(root, backup, manifest, allowed)
     if issues:
         print_issues('REFUSE', issues)

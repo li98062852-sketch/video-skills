@@ -14,12 +14,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MANAGE = os.path.join(HERE, 'manage.py')
 SKILLS = ('creator-top10-download', 'video-style-analysis', 'video-topic-planning', 'video-pipeline')
 EXTRA_FILES = {
-    'creator-top10-download': ('scripts/bili_top10.py', 'scripts/download_list.py', 'references/douyin.md'),
-    'video-style-analysis': ('tools/vsa.py', 'templates/规范完整.md', 'templates/组件动效清单.md',
+    'creator-top10-download': ('scripts/check_env.py', 'scripts/record_lesson.py', 'references/lessons-learned.md',
+                      'scripts/bili_top10.py', 'scripts/download_list.py', 'references/douyin.md'),
+    'video-style-analysis': ('templates/规范简版.md', 'templates/theme.json', 'templates/评分表模板.md', 'templates/逐秒表模板.md',
+                      'tools/vsa.py', 'templates/规范完整.md', 'templates/组件动效清单.md',
                              'templates/候选骨架.json', 'examples/示例候选.md',
                              '视频风格拆解与入库全流程.md'),
     'video-topic-planning': ('assets/标准内容单模板.md',),
-    'video-pipeline': ('PIPELINE.md', 'tools/时间轴.py', 'tools/环境预检.py', 'tools/视觉验收.py',
+    'video-pipeline': ('verify.sh', '分段制作规范.md', '视觉规范模板.md', '配音与预检.md',
+                       '工具/增量渲染.py', '工具/素材索引.py', '工具/风格执行.py', '工具/风格场景.py',
+                       '工具/风格验收.py', '组件库/comp_lib/theme.py', '组件库/comp_lib/fonts.py', '工具/教学示例.json',
+                      'PIPELINE.md', 'tools/时间轴.py', 'tools/环境预检.py', 'tools/视觉验收.py',
                        'tools/新片配音.py', 'styles/README.md', '组件库/comp_lib/__init__.py',
                        '组件库/registry/components.json'),
 }
@@ -166,6 +171,7 @@ def s_styles(base):
         wf(doc, ref)
         rc, out = run(repo, ['--home', home, 'plan'])
         note('拒绝风格外部或缺失引用 ' + ref, rc == 2 and 'yeli-ink-paper.md' in out, out)
+    os.unlink(os.path.join(styles, 'link.png'))
     wf(doc, '[规范](evidence-card-flow-spec.md#demo)')
     rc, out = run(repo, ['--home', home, 'plan'])
     note('包内风格链接通过', rc == 0, out)
@@ -275,16 +281,26 @@ def s_legacy(base):
     rc, out = run(repo, ['--home', home, '--legacy-root', legacy, 'install', '--backup', bak])
     note('旧路径 install 成功',
          rc == 0 and os.path.islink(os.path.join(legacy, '视频制作全流程')), out)
-    note('部分目录内 SKILL.md 变链接',
-         os.path.islink(os.path.join(legacy, '视频风格拆解与入库全流程', 'SKILL.md'))
+    note('不接管旧拆解目录',
+         not os.path.islink(os.path.join(legacy, '视频风格拆解与入库全流程', 'SKILL.md'))
          and not os.path.islink(os.path.join(legacy, '视频风格拆解与入库全流程')), '')
     note('历史验证报告保留',
          os.path.isfile(os.path.join(legacy, '视频风格拆解与入库全流程', 'v0.3验证报告.md'))
          and not os.path.islink(os.path.join(legacy, '视频风格拆解与入库全流程', 'v0.3验证报告.md')), '')
     rc, out = run(repo, ['--home', home, '--legacy-root', legacy, 'check'])
     note('旧路径 check 通过', rc == 0, out)
+    # 模拟旧版备份中由安装器新建的一条链接，旧备份仍能按原参数还原。
+    old_link = os.path.join(legacy, '视频风格拆解与入库全流程', 'examples')
+    shutil.rmtree(old_link)
+    target = os.path.join(repo, 'video-style-analysis', 'examples')
+    os.symlink(target, old_link)
+    def old_manifest(data):
+        data['version'] = 2
+        data['links'].append(dict(site=old_link, target=target, created=True))
+    tamper_manifest(bak, old_manifest)
     rc, out = run(repo, ['--home', home, '--legacy-root', legacy, 'restore', '--backup', bak])
     note('旧路径 restore 成功', rc == 0 and len(links(home)) == 0, out)
+    note('旧版备份可撤销历史链接', not os.path.lexists(old_link), out)
     note('旧目录恢复为真实目录',
          os.path.isdir(os.path.join(legacy, '视频制作全流程'))
          and not os.path.islink(os.path.join(legacy, '视频制作全流程'))
@@ -295,8 +311,20 @@ def s_legacy_unknown(base):
     repo = make_repo(base)
     home = make_home(base)
     legacy = make_legacy(base)
-    os.unlink(os.path.join(legacy, '视频风格拆解与入库全流程', 'tools/vsa.py'))
-    wf(os.path.join(legacy, '视频风格拆解与入库全流程', 'tools', '其它工具.py'))
+    shutil.rmtree(os.path.join(legacy, '视频风格拆解与入库全流程'))
+    wf(os.path.join(repo, 'other.md'))
+    outside = os.path.join(repo, 'video-pipeline', 'rules.md')
+    os.symlink('../other.md', outside)
+    rc, out = run(repo, ['--home', home, 'plan'])
+    note('拒绝指向技能外的符号链接', rc == 2 and 'rules.md' in out, out)
+    os.unlink(outside)
+    rc, out = run(repo, ['--home', home, '--legacy-root', legacy, 'install',
+                         '--backup', os.path.join(base, 'first')])
+    note('不重建已移除的旧拆解目录', rc == 0 and not os.path.exists(
+         os.path.join(legacy, '视频风格拆解与入库全流程')), out)
+    run(repo, ['--home', home, '--legacy-root', legacy, 'restore', '--backup', os.path.join(base, 'first')])
+    os.unlink(os.path.join(legacy, 'skills', 'video-style-analysis', 'SKILL.md'))
+    wf(os.path.join(legacy, 'skills', 'video-style-analysis', '其它工具.py'))
     rc, out = run(repo, ['--home', home, '--legacy-root', legacy, 'plan'])
     note('未知旧目录内容被拒绝', rc == 2 and '预期标记' in out and not links(home), out)
     rc, out = run(repo, ['--home', home, '--legacy-root', legacy, 'install',

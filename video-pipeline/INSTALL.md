@@ -25,7 +25,9 @@
 - 中文字体：设 `VP_FONT_FILE` 指向 .ttf/.ttc/.otf，或依赖组件库 `comp_lib/fonts.py` 平台自动探测。
 不引入以上之外的第三方依赖。
 
-## 自包含自测
-可直接运行（临时产物写调用处 `remake/_selftest/`）：
+## 自测
+建议在可写的独立副本中运行。以下测试使用自建测试数据或包内示例。
 `组件库/tests/selftest.py`、`工具/test_timeline.py`、`工具/test_visual.py`、`工具/test_incremental.py`、
-`工具/test_素材索引.py`、`工具/test_style_exec.py`、`工具/test_style_qa.py`、`test_dub.sh`、`test_verify.sh`。
+`工具/test_素材索引.py`、`test_dub.sh`、`test_verify.sh`。
+
+历史回归资料不随包公开。时间轴测试缺少 RAG_SOURCE 或 STYLE_FIXTURE_ROOT 时会跳过对应项。工具/test_style_exec.py 和工具/test_style_qa.py 是可选的历史联调测试，运行前须另备测试数据。常规出片不需要这些测试文件，可按《工具/增量渲染.md》的示例独立验收。

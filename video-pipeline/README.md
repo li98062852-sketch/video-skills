@@ -24,8 +24,9 @@
 从本目录试跑 [教学示例](工具/教学示例.json)。把输出目录改成自己的项目目录，避免覆盖已确认文稿。
 
 ```bash
-python3 工具/时间轴.py generate 工具/教学示例.json --dir ../remake/_selftest/generated/demo
-python3 工具/时间轴.py check 工具/教学示例.json --dir ../remake/_selftest/generated/demo
+out="$(mktemp -d)"
+python3 工具/时间轴.py generate 工具/教学示例.json --dir "$out/demo"
+python3 工具/时间轴.py check 工具/教学示例.json --dir "$out/demo"
 ```
 
 流程回归：`bash test_verify.sh`、`bash test_dub.sh`、`python3 工具/test_timeline.py`、`python3 工具/test_visual.py`、`python3 工具/test_incremental.py`、`cd 组件库 && python3 tests/selftest.py`。
